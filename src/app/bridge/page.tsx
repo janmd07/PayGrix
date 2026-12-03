@@ -3,12 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { PageHeader } from "@/components/layout/page-header";
-import { useBridgeBalance } from "@/hooks/use-bridge-balance";
-import { useBridge } from "@/hooks/use-bridge";
-import { useEurcBridge } from "@/hooks/use-eurc-bridge";
-import { useSolanaBridge } from "@/hooks/use-solana-bridge";
-import { BridgeAsset, getCctpDomain, IRIS_SANDBOX_BASE, BRIDGE_EXPLORER_URLS } from "@/config/bridge-assets";
-import { useWallet } from "@solana/wallet-adapter-react";
+import { getCctpDomain, IRIS_SANDBOX_BASE, BRIDGE_EXPLORER_URLS } from "@/config/bridge-assets";
 import { useArcWallet } from "@/components/wallet/use-arc-wallet";
 import { TransferHistory, BridgeTransfer } from "@/components/bridge/transfer-history";
 import {
@@ -21,13 +16,7 @@ if (typeof BRIDGE_EXPLORER_URLS !== "undefined") {
   BRIDGE_EXPLORER_URLS["Base Mainnet"] = "https://basescan.org";
   BRIDGE_EXPLORER_URLS["Arc Mainnet"] = "https://explorer.arc.io";
 }
-import { cn } from "@/lib/utils";
 import dynamic from "next/dynamic";
-
-const BridgeForm = dynamic(
-  () => import("@/components/bridge/bridge-form").then((mod) => mod.BridgeForm),
-  { ssr: false }
-);
 
 const MainnetBridgeForm = dynamic(
   () => import("@/components/bridge/mainnet-bridge-form").then((mod) => mod.MainnetBridgeForm),
@@ -39,69 +28,9 @@ import { arcPublicClient } from "@/lib/arc-client";
 import { basePublicClient } from "@/lib/base-client";
 
 export default function BridgePage() {
-  const [activeTab, setActiveTab] = useState<"bridge" | "bridge-mainnet">("bridge");
-  
-  // Bridge-specific states and hooks
-  const [selectedAsset, setSelectedAsset] = useState<BridgeAsset>("USDC");
-  const [sourceChain, setSourceChain] = useState<string>("Arc Testnet");
-  const [destinationChain, setDestinationChain] = useState<string>("Base Sepolia");
   const [transfers, setTransfers] = useState<BridgeTransfer[]>([]);
 
-  const { address, isConnected, chainId } = useArcWallet();
-  const { publicKey: solanaPublicKey } = useWallet();
-
-  // Automatically switch to Mainnet Bridge when wallet is connected to Arc Mainnet or Base Mainnet
-  useEffect(() => {
-    if (isConnected && (chainId === 5042 || chainId === 8453)) {
-      setActiveTab("bridge-mainnet");
-    }
-  }, [isConnected, chainId]);
-
-  // Route flags
-  const isSolanaRoute = sourceChain === "Solana Devnet" || destinationChain === "Solana Devnet";
-  const isHybridSolanaRoute =
-    (sourceChain === "Solana Devnet" && destinationChain === "Arc Testnet") ||
-    (sourceChain === "Arc Testnet" && destinationChain === "Solana Devnet");
-
-  // Determine active address for balance checks
-  const activeAddress = sourceChain === "Solana Devnet" ? (solanaPublicKey?.toBase58() as `0x${string}`) : address;
-  const { balance, symbol, isLoading, refreshBalance } = useBridgeBalance(sourceChain, activeAddress, selectedAsset);
-
-  // Existing EVM bridge hook
-  const {
-    status: evmStatus,
-    sourceTxHash: evmSourceTxHash,
-    destTxHash: evmDestTxHash,
-    error: evmError,
-    bridgeUSDC: evmBridgeUSDC,
-    resetStatus: evmResetBridgeStatus,
-  } = useBridge();
-
-  // Dedicated EURC CCTPx bridge hook
-  const {
-    status: eurcStatus,
-    sourceTxHash: eurcSourceTxHash,
-    destTxHash: eurcDestTxHash,
-    error: eurcError,
-    bridgeEURC,
-    resetStatus: eurcResetBridgeStatus,
-  } = useEurcBridge();
-
-  // New Solana bridge hook
-  const {
-    status: solanaStatus,
-    sourceTxHash: solanaSourceTxHash,
-    destTxHash: solanaDestTxHash,
-    error: solanaError,
-    bridgeUSDC: solanaBridgeUSDC,
-    resetStatus: solanaResetBridgeStatus,
-  } = useSolanaBridge();
-
-  // Select active state based on selected asset and route
-  const bridgeStatus = selectedAsset === "EURC" ? eurcStatus : (isSolanaRoute ? solanaStatus : evmStatus);
-  const sourceTxHash = selectedAsset === "EURC" ? eurcSourceTxHash : (isSolanaRoute ? solanaSourceTxHash : evmSourceTxHash);
-  const destTxHash = selectedAsset === "EURC" ? eurcDestTxHash : (isSolanaRoute ? solanaDestTxHash : evmDestTxHash);
-  const bridgeError = selectedAsset === "EURC" ? eurcError : (isSolanaRoute ? solanaError : evmError);
+  const { address, isConnected } = useArcWallet();
 
   const isSameAddress = (a?: string | null, b?: string | null): boolean => {
     if (!a || !b) return false;
@@ -117,21 +46,12 @@ export default function BridgePage() {
     return item.walletAddress || item.userAddress || item.sender || item.initiator;
   };
 
-  useEffect(() => {
-    evmResetBridgeStatus();
-    solanaResetBridgeStatus();
-    eurcResetBridgeStatus();
-  }, [isConnected, address, solanaPublicKey, sourceChain, evmResetBridgeStatus, solanaResetBridgeStatus, eurcResetBridgeStatus]);
-
   const isSyncingRef = useRef(false);
 
   const loadHistory = useCallback(() => {
     if (typeof window === "undefined" || !window.localStorage) return [];
 
-    const hasActiveWallet = Boolean(
-      (sourceChain === "Solana Devnet" ? (solanaPublicKey && activeAddress) : (isConnected && address)) ||
-      (isConnected && address)
-    );
+    const hasActiveWallet = Boolean(isConnected && address);
 
     if (!hasActiveWallet) {
       setTransfers([]);
@@ -143,14 +63,10 @@ export default function BridgePage() {
 
     try {
       const currentWallet = address;
-      const solanaWallet = activeAddress;
 
       const matchesCurrentWallet = (addr?: string | null): boolean => {
         if (!addr) return false;
-        return (
-          isSameAddress(addr, currentWallet) ||
-          (solanaWallet ? isSameAddress(addr, solanaWallet) : false)
-        );
+        return isSameAddress(addr, currentWallet);
       };
 
       // Load tx owner cache from localStorage to avoid redundant RPC calls
@@ -248,7 +164,7 @@ export default function BridgePage() {
     } finally {
       isSyncingRef.current = false;
     }
-  }, [isConnected, address, activeAddress, sourceChain, solanaPublicKey]);
+  }, [isConnected, address]);
 
   useEffect(() => {
     let isMounted = true;
@@ -277,14 +193,10 @@ export default function BridgePage() {
     }
 
     const currentWallet = address;
-    const solanaWallet = activeAddress;
 
     const matchesCurrentWallet = (addr?: string | null): boolean => {
       if (!addr) return false;
-      return (
-        isSameAddress(addr, currentWallet) ||
-        (solanaWallet ? isSameAddress(addr, solanaWallet) : false)
-      );
+      return isSameAddress(addr, currentWallet);
     };
 
     let ownerCache: Record<string, string> = {};
@@ -412,213 +324,25 @@ export default function BridgePage() {
         window.removeEventListener("storage", handleStorage);
       }
     };
-  }, [loadHistory, activeTab, address, activeAddress]);
-
-  const handleBridge = async (amount: string) => {
-    try {
-      let result;
-      if (selectedAsset === "EURC") {
-        result = await bridgeEURC(amount, sourceChain, destinationChain);
-      } else if (isSolanaRoute) {
-        if (!isHybridSolanaRoute) {
-          alert("Phase 1 supports Solana Devnet only with Arc Testnet.");
-          return;
-        }
-        result = await solanaBridgeUSDC(amount, sourceChain, destinationChain);
-      } else {
-        result = await evmBridgeUSDC(amount, sourceChain, destinationChain);
-      }
-
-      if (result) {
-        interface BridgeStep {
-          name: string;
-          txHash?: string;
-        }
-        const burnStep = result.steps?.find((s: BridgeStep) => s.name === "burn" || s.name === "execute");
-        const mintStep = result.steps?.find((s: BridgeStep) => s.name === "mint" || s.name === "claim");
-
-        const realSourceHash =
-          burnStep?.txHash ||
-          (result as { sourceTxHash?: string })?.sourceTxHash ||
-          sourceTxHash ||
-          undefined;
-
-        let realDestHash: string | undefined = undefined;
-        const candidateDestHash =
-          mintStep?.txHash ||
-          (result as { destTxHash?: string })?.destTxHash ||
-          destTxHash;
-
-        if (
-          candidateDestHash &&
-          (!realSourceHash || candidateDestHash.toLowerCase() !== realSourceHash.toLowerCase())
-        ) {
-          realDestHash = candidateDestHash;
-        }
-
-        const currentWallet = (sourceChain === "Solana Devnet" ? activeAddress : address) || address;
-        const newTransfer: BridgeTransfer = {
-          id: Math.random().toString(36).substring(2, 9),
-          fromChain: sourceChain,
-          toChain: destinationChain,
-          amount: amount,
-          token: selectedAsset,
-          asset: selectedAsset,
-          status: "Completed",
-          date: new Date().toLocaleString(),
-          sourceTx: realSourceHash,
-          sourceTxHash: realSourceHash,
-          destTx: realDestHash,
-          destinationTxHash: realDestHash,
-          walletAddress: currentWallet,
-          userAddress: currentWallet,
-          sender: currentWallet,
-          initiator: currentWallet,
-        };
-
-        try {
-          if (currentWallet) {
-            const wKey = currentWallet.toLowerCase();
-            if (realSourceHash) {
-              sessionStorage.setItem(`paygrix_last_source_tx_${wKey}`, realSourceHash);
-            }
-            if (realDestHash) {
-              sessionStorage.setItem(`paygrix_last_dest_tx_${wKey}`, realDestHash);
-            }
-          }
-          sessionStorage.removeItem("paygrix_last_source_tx");
-          sessionStorage.removeItem("paygrix_last_dest_tx");
-        } catch {}
-
-        try {
-          const savedTransfers = localStorage.getItem("bridge_transfers");
-          const allTransfers: BridgeTransfer[] = savedTransfers ? JSON.parse(savedTransfers) : [];
-          const updatedAll = [newTransfer, ...(Array.isArray(allTransfers) ? allTransfers.filter((t) => t.id !== newTransfer.id) : [])];
-          localStorage.setItem("bridge_transfers", JSON.stringify(updatedAll));
-        } catch {
-          localStorage.setItem("bridge_transfers", JSON.stringify([newTransfer]));
-        }
-
-        setTransfers((prev) => [newTransfer, ...prev]);
-
-        // Refresh balance automatically after successful bridge completion
-        refreshBalance();
-      }
-    } catch (err) {
-      console.error("Bridge handler error:", err);
-    }
-  };
-
-
-  const handleAssetChange = (asset: BridgeAsset) => {
-    setSelectedAsset(asset);
-    if (asset === "EURC") {
-      if (sourceChain !== "Base Sepolia" && sourceChain !== "Arc Testnet") {
-        setSourceChain("Base Sepolia");
-        setDestinationChain("Arc Testnet");
-      } else if (destinationChain !== "Base Sepolia" && destinationChain !== "Arc Testnet") {
-        setDestinationChain(sourceChain === "Base Sepolia" ? "Arc Testnet" : "Base Sepolia");
-      } else if (sourceChain === destinationChain) {
-        setDestinationChain(sourceChain === "Base Sepolia" ? "Arc Testnet" : "Base Sepolia");
-      }
-    }
-    evmResetBridgeStatus();
-    solanaResetBridgeStatus();
-    eurcResetBridgeStatus();
-  };
-
-  const handleSourceChainChange = (chain: string) => {
-    setSourceChain(chain);
-    if (chain === "GenLayer Bradbury" && destinationChain !== "Base Sepolia") {
-      setDestinationChain("Base Sepolia");
-    }
-    evmResetBridgeStatus();
-    solanaResetBridgeStatus();
-    eurcResetBridgeStatus();
-  };
-
-  const handleDestinationChainChange = (chain: string) => {
-    setDestinationChain(chain);
-    if (chain === "GenLayer Bradbury" && sourceChain !== "Base Sepolia") {
-      setSourceChain("Base Sepolia");
-    }
-    evmResetBridgeStatus();
-    solanaResetBridgeStatus();
-    eurcResetBridgeStatus();
-  };
+  }, [loadHistory, address]);
 
   return (
     <AppShell>
       <PageHeader
         eyebrow="Liquidity & Bridge"
         title="Liquidity Management"
-        description="Bridge USDC and EURC tokens seamlessly across supported Mainnet and Testnet networks."
+        description="Bridge USDC tokens seamlessly across supported Mainnet networks."
       />
 
-      {/* Tab Switcher */}
-      <div className="flex gap-2 border-b border-white/5 pb-4 mb-6">
-        <button
-          onClick={() => setActiveTab("bridge")}
-          className={cn(
-            "px-4 py-2 text-sm font-semibold rounded-lg transition-all",
-            activeTab === "bridge"
-              ? "bg-primary text-white shadow-lg shadow-primary/20"
-              : "text-slate-400 hover:text-white hover:bg-white/5"
-          )}
-        >
-          Bridge (Testnet)
-        </button>
-        <button
-          onClick={() => setActiveTab("bridge-mainnet")}
-          className={cn(
-            "px-4 py-2 text-sm font-semibold rounded-lg transition-all flex items-center gap-1.5",
-            activeTab === "bridge-mainnet"
-              ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20"
-              : "text-slate-400 hover:text-white hover:bg-white/5"
-          )}
-        >
-          <span>Bridge</span>
-          <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-            Mainnet
-          </span>
-        </button>
+      <div className="space-y-6">
+        <MainnetBridgeForm />
       </div>
-
-      {activeTab === "bridge-mainnet" ? (
-        <div className="space-y-6">
-          <MainnetBridgeForm />
-        </div>
-      ) : (
-        <div className="space-y-6">
-          <BridgeForm
-            balance={balance}
-            symbol={symbol}
-            isLoadingBalance={isLoading}
-            sourceChain={sourceChain}
-            destinationChain={destinationChain}
-            onSourceChainChange={handleSourceChainChange}
-            onDestinationChainChange={handleDestinationChainChange}
-            status={bridgeStatus}
-            sourceTxHash={sourceTxHash}
-            destTxHash={destTxHash}
-            error={bridgeError}
-            onBridge={handleBridge}
-            isConnected={isConnected}
-            onRefresh={refreshBalance}
-            selectedAsset={selectedAsset}
-            onAssetChange={handleAssetChange}
-          />
-        </div>
-      )}
 
       {/* Bottom: History */}
       <div className="mt-6">
         <TransferHistory
           transfers={transfers}
-          isConnected={Boolean(
-            (sourceChain === "Solana Devnet" ? solanaPublicKey : (isConnected && address)) ||
-            (isConnected && address)
-          )}
+          isConnected={Boolean(isConnected && address)}
         />
       </div>
     </AppShell>

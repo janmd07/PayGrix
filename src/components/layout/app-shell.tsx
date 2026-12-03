@@ -490,7 +490,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       : pathname === "/bridge"
                       ? isMainnet
                         ? "Arc Mainnet and Base Mainnet CCTP V2 bridging and settlement rails are active."
-                        : "Cross-chain bridging available across supported Mainnet and Testnet routes."
+                        : "Cross-chain bridging available across supported Mainnet routes."
                       : isMainnet
                       ? `Connected to ${chainId === 5042 ? "Arc Mainnet" : "Base Mainnet"}. Mainnet rails are active.`
                       : "PayGrix operates across Arc and Base networks on both Mainnet and Testnet."}
