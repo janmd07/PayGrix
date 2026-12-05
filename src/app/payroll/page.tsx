@@ -63,6 +63,7 @@ const LEGACY_PAYROLL_STORAGE_PREFIXES = ["arc_contributors_", "arc_payroll_batch
 
 function clearLegacyPayrollStorage() {
   try {
+    if (localStorage.getItem("paygrix_payroll_legacy_cleanup_v1") === "done") return;
     const legacyKeys = Object.keys(localStorage).filter((key) =>
       LEGACY_PAYROLL_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix))
     );
