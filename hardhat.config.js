@@ -18,6 +18,11 @@ module.exports = {
     },
   },
   networks: {
+    arcMainnet: {
+      url: process.env.ARC_MAINNET_RPC_URL || "https://rpc.mainnet.arc.io",
+      chainId: 5042,
+      accounts: accounts,
+    },
     arcTestnet: {
       url: "https://rpc.testnet.arc.network",
       chainId: 5042002,
@@ -31,9 +36,18 @@ module.exports = {
   },
   etherscan: {
     apiKey: {
+      arcMainnet: "any-string-works",
       arcTestnet: "any-string-works",
     },
     customChains: [
+      {
+        network: "arcMainnet",
+        chainId: 5042,
+        urls: {
+          apiURL: "https://explorer.arc.io/api",
+          browserURL: "https://explorer.arc.io",
+        },
+      },
       {
         network: "arcTestnet",
         chainId: 5042002,

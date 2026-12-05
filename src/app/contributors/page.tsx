@@ -20,6 +20,7 @@ import {
   Users
 } from "lucide-react";
 
+import { isAddress, zeroAddress } from "viem";
 import { AppShell } from "@/components/layout/app-shell";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { shortenAddress, useArcWallet } from "@/components/wallet/use-arc-wallet";
 import { ConnectWalletButton } from "@/components/wallet/connect-wallet-button";
+import {
+  getContributorExplorerAddressUrl,
+  isPlaceholderContributorAddress,
+} from "@/config/payroll-mainnet";
 
 type Contributor = {
   id: string;
@@ -39,53 +44,6 @@ type Contributor = {
   frequency: "Weekly" | "Monthly";
   payoutDay: number | string;
 };
-
-const DEFAULT_CONTRIBUTORS: Contributor[] = [
-  {
-    id: "c-1",
-    fullName: "Maya Chen",
-    walletAddress: "0x7a8df39c1234567890abcdef1234567890abcdef",
-    role: "Lead Protocol Engineer",
-    salaryAmount: 10,
-    status: "Active",
-    startDate: "2026-06-01",
-    frequency: "Monthly",
-    payoutDay: 1,
-  },
-  {
-    id: "c-2",
-    fullName: "Luis Park",
-    walletAddress: "0xbc8a892b1234567890abcdef1234567890abcdef",
-    role: "Frontend Engineer",
-    salaryAmount: 10,
-    status: "Active",
-    startDate: "2026-06-01",
-    frequency: "Monthly",
-    payoutDay: 15,
-  },
-  {
-    id: "c-3",
-    fullName: "Ari James",
-    walletAddress: "0x4e23761a1234567890abcdef1234567890abcdef",
-    role: "Product Designer",
-    salaryAmount: 10,
-    status: "Active",
-    startDate: "2026-06-01",
-    frequency: "Weekly",
-    payoutDay: "Friday",
-  },
-  {
-    id: "c-4",
-    fullName: "Nora Singh",
-    walletAddress: "0x9f1a238b1234567890abcdef1234567890abcdef",
-    role: "DevOps Engineer",
-    salaryAmount: 10,
-    status: "Suspended",
-    startDate: "2026-06-01",
-    frequency: "Monthly",
-    payoutDay: 1,
-  },
-];
 
 const initialForm = {
   fullName: "",
@@ -135,8 +93,8 @@ export default function ContributorsPage() {
     const storageKey = `arc_contributors_${address.toLowerCase()}`;
     const stored = localStorage.getItem(storageKey);
     if (!stored) {
-      setContributors(DEFAULT_CONTRIBUTORS);
-      localStorage.setItem(storageKey, JSON.stringify(DEFAULT_CONTRIBUTORS));
+      // Do not auto-seed fake placeholder contributors on Mainnet
+      setContributors([]);
     } else {
       try {
         setContributors(JSON.parse(stored));
@@ -212,11 +170,16 @@ export default function ContributorsPage() {
       return;
     }
 
-    // EVM Address Validation
+    // EVM Address Validation (EIP-55 strict checksum match with Payroll preflight; preserves user casing)
     const cleanAddress = walletAddress.trim();
-    const isAddressValid = /^0x[a-fA-F0-9]{40}$/.test(cleanAddress);
-    if (!isAddressValid) {
-      setFormError("Please enter a valid wallet address (0x followed by 40 hex characters).");
+    if (!isAddress(cleanAddress) || cleanAddress.toLowerCase() === zeroAddress) {
+      setFormError("Please enter a valid non-zero EVM wallet address (with a valid EIP-55 checksum if mixed-case).");
+      return;
+    }
+
+    // Reject placeholder demo addresses on Mainnet
+    if (isPlaceholderContributorAddress(cleanAddress)) {
+      setFormError("Placeholder demo wallet addresses are blocked on Mainnet. Enter a real contributor wallet address.");
       return;
     }
 
@@ -310,6 +273,9 @@ export default function ContributorsPage() {
   });
 
   const totalContributors = contributors.length;
+  const hasPlaceholderContributors = contributors.some((c) =>
+    isPlaceholderContributorAddress(c.walletAddress)
+  );
   const totalMonthlyPayroll = contributors
     .filter(c => c.status === "Active")
     .reduce((sum, c) => sum + c.salaryAmount, 0);
@@ -365,6 +331,18 @@ export default function ContributorsPage() {
               <p className="font-semibold">Local Storage Corrupted</p>
               <p className="mt-1 text-xs text-amber-300/90 leading-relaxed">
                 Workspace roster data is corrupted or invalid. Falling back to an empty team roster.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {hasPlaceholderContributors && (
+          <div className="relative z-10 flex gap-3 p-4 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-200 text-sm animate-in fade-in slide-in-from-top-4 duration-200">
+            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-400 mt-0.5" />
+            <div>
+              <p className="font-semibold">Legacy Placeholder Addresses Detected</p>
+              <p className="mt-1 text-xs text-amber-300/90 leading-relaxed">
+                One or more contributors use Testnet demo placeholder wallet addresses. Replace or remove them before executing real USDC payouts on Arc Mainnet.
               </p>
             </div>
           </div>
@@ -595,14 +573,19 @@ export default function ContributorsPage() {
                                     )}
                                   </button>
                                   <a
-                                    href={`https://testnet.arcscan.app/address/${c.walletAddress}`}
+                                    href={getContributorExplorerAddressUrl(c.walletAddress)}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="p-1.5 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 hover:border-white/10 text-slate-400 hover:text-white transition-all transform hover:scale-105 active:scale-95"
-                                    title="View on ArcScan"
+                                    title="View on Arc Explorer"
                                   >
                                     <ExternalLink className="h-3.5 w-3.5" />
                                   </a>
+                                  {isPlaceholderContributorAddress(c.walletAddress) && (
+                                    <Badge className="text-[9px] bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                                      Demo Address
+                                    </Badge>
+                                  )}
                                 </div>
                               </div>
 
