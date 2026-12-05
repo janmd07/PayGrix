@@ -78,6 +78,9 @@ export function NetworkStatus() {
   const isArbitrumSepolia = chainId === 421614;
   const isSupported = isArc || isBase || isArcMainnet || isBaseMainnet || isArbitrumSepolia;
 
+  // Hide testnet network badges in the production UI.
+  if (isArc || isBase || isArbitrumSepolia) return null;
+
   const networkName = isArcMainnet
     ? "Arc Mainnet"
     : isBaseMainnet
