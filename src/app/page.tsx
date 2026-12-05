@@ -17,7 +17,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "@/components/ui/magnetic-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { BackgroundEffects } from "@/components/landing/background/BackgroundEffects";
 
 /* ─────────────────────────────────────────────────────────
