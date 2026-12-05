@@ -26,8 +26,8 @@ import {
   UsersRound,
   FileSpreadsheet
 } from "lucide-react";
-import { useReadContract, useWriteContract, usePublicClient } from "wagmi";
-import { formatUnits, parseUnits } from "viem";
+import { useAccount, useReadContract, useWriteContract, usePublicClient } from "wagmi";
+import { formatUnits, isAddress, parseUnits, zeroAddress } from "viem";
 import type { Address } from "viem";
 import Link from "next/link";
 import Image from "next/image";
@@ -39,55 +39,37 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { shortenAddress, useArcWallet } from "@/components/wallet/use-arc-wallet";
 import { ConnectWalletButton } from "@/components/wallet/connect-wallet-button";
-import { PAYROLL_CONTRACT_ADDRESS } from "@/config/arc-testnet";
-import { BASE_BUILDER_DATA_SUFFIX } from "@/config/base-builder-code";
+import {
+  ARC_MAINNET_PAYROLL_CHAIN_ID,
+  ARC_MAINNET_PAYROLL_CHAIN_NAME,
+  ARC_MAINNET_PAYROLL_EXPLORER_URL,
+  ARC_MAINNET_PAYROLL_USDC_ADDRESS,
+  ARC_MAINNET_PAYROLL_CONTRACT_ADDRESS,
+  isValidPayrollContractAddress,
+  isPlaceholderContributorAddress,
+  isLegacyTestnetBatch,
+  getPayrollBatchNetworkLabel,
+  getPayrollExplorerTxUrl,
+} from "@/config/payroll-mainnet";
+import {
+  ensureArcMainnetNetwork,
+  MinimalEIP1193Provider,
+  parseChainId,
+} from "@/lib/arc-mainnet-network";
+import { arcMainnetPublicClient } from "@/lib/arc-mainnet-client";
 import { cn } from "@/lib/utils";
 
-export type SupportedPayrollChain = "Arc" | "Base";
-
-interface PayrollChainMeta {
-  id: number;
-  name: string;
-  chainKey: SupportedPayrollChain;
-  contractName: string;
-  contractAddress: string;
-  usdcAddress: Address;
-  explorerUrl: string;
-  isDeployed: boolean;
-  statusLabel: string;
-}
-
-const PAYROLL_CHAIN_CONFIGS: Record<SupportedPayrollChain, PayrollChainMeta> = {
-  Arc: {
-    id: 5042002,
-    name: "Arc Testnet",
-    chainKey: "Arc",
-    contractName: "ArcPayroll",
-    contractAddress: PAYROLL_CONTRACT_ADDRESS as string,
-    usdcAddress: "0x3600000000000000000000000000000000000000" as Address,
-    explorerUrl: "https://testnet.arcscan.app",
-    isDeployed: true,
-    statusLabel: "Deployed & Verified",
-  },
-  Base: {
-    id: 84532,
-    name: "Base Sepolia",
-    chainKey: "Base",
-    contractName: "BasePayroll",
-    contractAddress: "0x2d9B6f6B790bEc03f666420089919aeA0c40FBCD",
-    usdcAddress: "0x036CbD53842c5426634e7929541eC2318f3dCF7e" as Address,
-    explorerUrl: "https://sepolia.basescan.org",
-    isDeployed: true,
-    statusLabel: "Deployed & Verified",
-  },
-};
+const ARC_MAINNET_PAYROLL_CONFIG = {
+  id: ARC_MAINNET_PAYROLL_CHAIN_ID,
+  name: ARC_MAINNET_PAYROLL_CHAIN_NAME,
+  contractName: "ArcPayroll",
+  contractAddress: ARC_MAINNET_PAYROLL_CONTRACT_ADDRESS,
+  usdcAddress: ARC_MAINNET_PAYROLL_USDC_ADDRESS,
+  explorerUrl: ARC_MAINNET_PAYROLL_EXPLORER_URL,
+} as const;
 
 const getExplorerTxUrl = (txHash?: string, chainId?: number) => {
-  if (!txHash) return "#";
-  if (chainId === 84532) {
-    return `https://sepolia.basescan.org/tx/${txHash}`;
-  }
-  return `https://testnet.arcscan.app/tx/${txHash}`;
+  return getPayrollExplorerTxUrl(txHash, chainId);
 };
 
 type Contributor = {
@@ -173,19 +155,41 @@ const PAYROLL_ABI = [
       { name: "amounts", type: "uint256[]" }
     ],
     outputs: []
+  },
+  {
+    name: "getUsdcToken",
+    type: "function",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ name: "", type: "address" }]
+  },
+  {
+    name: "paused",
+    type: "function",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ name: "", type: "bool" }]
   }
 ] as const;
 
-const MONTH_OPTIONS = [
-  "May 2026",
-  "June 2026",
-  "July 2026",
-  "August 2026",
-  "September 2026",
-  "October 2026",
-  "November 2026",
-  "December 2026",
-];
+const generateMonthOptions = () => {
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  const currentYear = new Date().getFullYear();
+  const endYear = Math.max(currentYear + 1, 2027);
+  const options: string[] = [];
+  for (let y = 2026; y <= endYear; y++) {
+    const startMonth = y === 2026 ? 4 : 0; // May 2026 onwards
+    for (let m = startMonth; m < 12; m++) {
+      options.push(`${monthNames[m]} ${y}`);
+    }
+  }
+  return options;
+};
+
+const MONTH_OPTIONS = generateMonthOptions();
 
 const generateWeeklyPeriods = (year: number) => {
   const periods: { startStr: string; endStr: string; label: string }[] = [];
@@ -231,40 +235,35 @@ const getInitials = (name: string) => {
 
 export default function PayrollPage() {
   const [mounted, setMounted] = useState(false);
+  const { connector } = useAccount();
   const {
     isConnected,
     address,
-    switchToArcTestnet,
+    switchToArcMainnetAsync,
     isSwitching,
     chainId,
-    switchChainAsync
   } = useArcWallet();
+  const [isNetworkSettingUp, setIsNetworkSettingUp] = useState(false);
 
-  const [selectedChain, setSelectedChain] = useState<SupportedPayrollChain>("Arc");
-
-  // Sync selected chain when wallet network changes
-  useEffect(() => {
-    if (chainId === 84532) {
-      setSelectedChain("Base");
-    } else if (chainId === 5042002) {
-      setSelectedChain("Arc");
-    }
-  }, [chainId]);
-
-  const handleSelectChain = (chain: SupportedPayrollChain) => {
-    setSelectedChain(chain);
-  };
-
-  const handleSwitchToChain = async (target: SupportedPayrollChain) => {
-    const targetChainId = PAYROLL_CHAIN_CONFIGS[target].id;
+  const handleSwitchToArcMainnet = async () => {
+    setPayoutError(null);
+    setError(null);
+    setIsNetworkSettingUp(true);
     try {
-      if (targetChainId === 5042002) {
-        switchToArcTestnet();
-      } else if (switchChainAsync) {
-        await switchChainAsync({ chainId: targetChainId });
+      const provider = (await connector?.getProvider?.()) as MinimalEIP1193Provider | undefined;
+      if (provider && typeof provider.request === "function") {
+        const res = await ensureArcMainnetNetwork(provider);
+        if (!res.success) {
+          setPayoutError(res.error || "Please switch your wallet to Arc Mainnet (Chain ID 5042).");
+          return;
+        }
+      } else if (switchToArcMainnetAsync) {
+        await switchToArcMainnetAsync();
       }
     } catch (err) {
-      console.warn("Chain switch dismissed:", err);
+      console.warn("Arc Mainnet switch dismissed:", err);
+    } finally {
+      setIsNetworkSettingUp(false);
     }
   };
 
@@ -291,17 +290,131 @@ export default function PayrollPage() {
   const [currentExecutionIndex, setCurrentExecutionIndex] = useState(-1);
   const [payoutError, setPayoutError] = useState<string | null>(null);
 
+  // Mainnet Contract & Preflight Verification States
+  const [contractVerification, setContractVerification] = useState<{
+    status: "checking" | "verified" | "not_configured" | "not_deployed" | "mismatch" | "paused" | "error";
+    message: string;
+  }>({
+    status: isValidPayrollContractAddress(ARC_MAINNET_PAYROLL_CONFIG.contractAddress)
+      ? "checking"
+      : "not_configured",
+    message: isValidPayrollContractAddress(ARC_MAINNET_PAYROLL_CONFIG.contractAddress)
+      ? "Verifying contract on Arc Mainnet..."
+      : "Pending Deployment",
+  });
+
+  const [preflightStatus, setPreflightStatus] = useState<{
+    state: "idle" | "checking" | "passed" | "failed";
+    message: string;
+    allowanceSufficient: boolean;
+  }>({
+    state: "idle",
+    message: "",
+    allowanceSufficient: false,
+  });
+
   // Copy state
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Disable buttons logic during active operations
-  const isActionPending = isExecuting || isSwitching;
+  const isActionPending = isExecuting || isSwitching || isNetworkSettingUp;
 
-  const activeChainConfig = PAYROLL_CHAIN_CONFIGS[selectedChain];
+  const activeChainConfig = ARC_MAINNET_PAYROLL_CONFIG;
   const activeChainId = activeChainConfig.id;
   const activeUsdcAddress = activeChainConfig.usdcAddress;
-  const activePayrollAddress = activeChainConfig.contractAddress as Address;
+  const activePayrollAddress = activeChainConfig.contractAddress;
+  const isContractConfigured = isValidPayrollContractAddress(activePayrollAddress);
   const isWalletOnSelectedChain = isConnected && chainId === activeChainId;
+
+  // Verify ArcPayroll contract bytecode, USDC token binding, and pause state read-only
+  useEffect(() => {
+    let cancelled = false;
+    async function verifyContractOnMainnet() {
+      if (!isValidPayrollContractAddress(activePayrollAddress)) {
+        if (!cancelled) {
+          setContractVerification({
+            status: "not_configured",
+            message: "Pending Deployment",
+          });
+        }
+        return;
+      }
+
+      if (!cancelled) {
+        setContractVerification({
+          status: "checking",
+          message: "Verifying on Arc Mainnet...",
+        });
+      }
+
+      try {
+        const bytecode = await arcMainnetPublicClient.getCode({
+          address: activePayrollAddress,
+        });
+        if (!bytecode || bytecode === "0x") {
+          if (!cancelled) {
+            setContractVerification({
+              status: "not_deployed",
+              message: "Not Deployed on Arc Mainnet",
+            });
+          }
+          return;
+        }
+
+        const [configuredUsdc, isPaused] = await Promise.all([
+          arcMainnetPublicClient.readContract({
+            address: activePayrollAddress,
+            abi: PAYROLL_ABI,
+            functionName: "getUsdcToken",
+          }),
+          arcMainnetPublicClient.readContract({
+            address: activePayrollAddress,
+            abi: PAYROLL_ABI,
+            functionName: "paused",
+          }),
+        ]);
+
+        if (configuredUsdc.toLowerCase() !== activeUsdcAddress.toLowerCase()) {
+          if (!cancelled) {
+            setContractVerification({
+              status: "mismatch",
+              message: "USDC Token Mismatch",
+            });
+          }
+          return;
+        }
+
+        if (isPaused) {
+          if (!cancelled) {
+            setContractVerification({
+              status: "paused",
+              message: "Contract Paused",
+            });
+          }
+          return;
+        }
+
+        if (!cancelled) {
+          setContractVerification({
+            status: "verified",
+            message: "Deployed & Verified",
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setContractVerification({
+            status: "error",
+            message: "RPC Verification Unavailable",
+          });
+        }
+      }
+    }
+
+    verifyContractOnMainnet();
+    return () => {
+      cancelled = true;
+    };
+  }, [activePayrollAddress, activeUsdcAddress]);
 
   // Wagmi wallet read/write hooks
   const {
@@ -321,7 +434,6 @@ export default function PayrollPage() {
   });
 
   const {
-    data: usdcAllowance,
     refetch: refetchAllowance,
     error: usdcAllowanceError,
     isError: isUsdcAllowanceError
@@ -330,9 +442,11 @@ export default function PayrollPage() {
     abi: ERC20_ABI,
     functionName: "allowance",
     chainId: activeChainId,
-    args: isWalletOnSelectedChain && address ? [address, activePayrollAddress] : undefined,
+    args: isWalletOnSelectedChain && isContractConfigured && address
+      ? [address, activePayrollAddress as Address]
+      : undefined,
     query: {
-      enabled: isWalletOnSelectedChain && !!address,
+      enabled: isWalletOnSelectedChain && isContractConfigured && !!address,
     }
   });
 
@@ -424,7 +538,7 @@ export default function PayrollPage() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  // 1. OVERVIEW STATISTICS CALCULATIONS (useMemo)
+  // 1. OVERVIEW STATISTICS CALCULATIONS (useMemo) — Arc Mainnet payouts only
   const stats = useMemo(() => {
     let paidSum = 0;
     const uniqueWallets = new Set<string>();
@@ -433,6 +547,7 @@ export default function PayrollPage() {
     let failedTransfers = 0;
 
     batches.forEach((b) => {
+      if (b.chainId !== ARC_MAINNET_PAYROLL_CHAIN_ID) return;
       const isExecuted = b.status === "Paid" || b.status === "Partially Paid" || b.executedAt;
       if (isExecuted) {
         runs++;
@@ -461,9 +576,19 @@ export default function PayrollPage() {
 
   // 7. LIVE ACTIVITY CALCULATIONS (useMemo)
   const liveActivities = useMemo(() => {
-    const list: { id: string; contributorName: string; role: string; amount: number; date: string; txHash?: string; chainId?: number }[] = [];
+    const list: {
+      id: string;
+      contributorName: string;
+      role: string;
+      amount: number;
+      date: string;
+      txHash?: string;
+      chainId?: number;
+      isTestnet: boolean;
+    }[] = [];
     batches.forEach((b) => {
       const dateVal = b.executedAt || b.approvedAt || b.createdAt;
+      const isTestnet = isLegacyTestnetBatch(b);
       b.contributors.forEach((c) => {
         if (c.status === "Paid") {
           list.push({
@@ -473,7 +598,8 @@ export default function PayrollPage() {
             amount: c.salaryAmount,
             date: dateVal,
             txHash: c.txHash,
-            chainId: b.chainId
+            chainId: b.chainId,
+            isTestnet,
           });
         }
       });
@@ -557,6 +683,11 @@ export default function PayrollPage() {
       return;
     }
 
+    if (dueContributorsData.some((item) => isPlaceholderContributorAddress(item.c.walletAddress))) {
+      setError("One or more due contributors have placeholder demo wallet addresses. Update or remove them in Contributors before generating a Mainnet payroll batch.");
+      return;
+    }
+
     const totalAmount = dueContributorsData.reduce((sum, item) => sum + item.c.salaryAmount, 0);
 
     const timestamp = new Date().toLocaleDateString("en-US", {
@@ -577,8 +708,8 @@ export default function PayrollPage() {
       createdAt: timestamp,
       type: "Monthly",
       period: selectedMonth,
-      chainId: PAYROLL_CHAIN_CONFIGS[selectedChain].id,
-      network: PAYROLL_CHAIN_CONFIGS[selectedChain].name,
+      chainId: activeChainConfig.id,
+      network: activeChainConfig.name,
       contributors: dueContributorsData.map(item => ({
         id: item.c.id,
         fullName: item.c.fullName,
@@ -677,6 +808,11 @@ export default function PayrollPage() {
       return;
     }
 
+    if (dueContributorsData.some((item) => isPlaceholderContributorAddress(item.c.walletAddress))) {
+      setError("One or more due contributors have placeholder demo wallet addresses. Update or remove them in Contributors before generating a Mainnet payroll batch.");
+      return;
+    }
+
     const totalAmount = dueContributorsData.reduce((sum, item) => sum + item.c.salaryAmount, 0);
 
     const timestamp = new Date().toLocaleDateString("en-US", {
@@ -699,8 +835,8 @@ export default function PayrollPage() {
       period: selectedPeriod.label,
       weekStart: selectedPeriod.startStr,
       weekEnd: selectedPeriod.endStr,
-      chainId: PAYROLL_CHAIN_CONFIGS[selectedChain].id,
-      network: PAYROLL_CHAIN_CONFIGS[selectedChain].name,
+      chainId: activeChainConfig.id,
+      network: activeChainConfig.name,
       contributors: dueContributorsData.map(item => ({
         id: item.c.id,
         fullName: item.c.fullName,
@@ -749,35 +885,270 @@ export default function PayrollPage() {
     setSuccess(`Payroll batch advanced to ${nextStatus}.`);
   };
 
-  // Batch USDC Payout through ArcPayroll or BasePayroll contract
+  // Read-only Mainnet safety preflight (network, token, contract, balance, allowance, simulation)
+  const runMainnetPreflight = async (batch: PayrollBatch): Promise<{
+    ok: boolean;
+    error?: string;
+    allowanceSufficient: boolean;
+    needsApproval: boolean;
+    totalAmountUnits: bigint;
+    recipients: Address[];
+    amounts: bigint[];
+  }> => {
+    const emptyFail = (errorMessage: string) => ({
+      ok: false,
+      error: errorMessage,
+      allowanceSufficient: false,
+      needsApproval: false,
+      totalAmountUnits: BigInt(0),
+      recipients: [] as Address[],
+      amounts: [] as bigint[],
+    });
+
+    try {
+      if (!isConnected || !address) {
+        return emptyFail("Please connect your wallet to execute Arc Mainnet payroll.");
+      }
+
+      if (batch.creatorAddress && batch.creatorAddress.toLowerCase() !== address.toLowerCase()) {
+        return emptyFail("Unauthorized: Connected wallet does not match the batch creator wallet.");
+      }
+
+      if (isLegacyTestnetBatch(batch)) {
+        return emptyFail("Historical Testnet batches cannot be executed on Arc Mainnet. Generate a new Arc Mainnet batch.");
+      }
+
+      if (!batch.contributors || batch.contributors.length === 0) {
+        return emptyFail("No contributors found in the selected batch.");
+      }
+
+      if (batch.contributors.some((c) => isPlaceholderContributorAddress(c.walletAddress))) {
+        return emptyFail("Batch contains placeholder demo wallet addresses. Update contributors before executing Mainnet payouts.");
+      }
+
+      if (
+        batch.contributors.some(
+          (c) =>
+            !isAddress(c.walletAddress) ||
+            c.walletAddress.toLowerCase() === zeroAddress ||
+            !Number.isFinite(c.salaryAmount) ||
+            c.salaryAmount <= 0
+        )
+      ) {
+        return emptyFail("Batch contains an invalid recipient address or non-positive salary amount.");
+      }
+
+      if (chainId !== ARC_MAINNET_PAYROLL_CHAIN_ID) {
+        return emptyFail("Please switch your wallet network to Arc Mainnet (Chain ID 5042).");
+      }
+
+      // Double-check live EIP-1193 provider chainId to prevent stale-state Testnet execution
+      try {
+        const provider = (await connector?.getProvider?.()) as MinimalEIP1193Provider | undefined;
+        if (provider && typeof provider.request === "function") {
+          const providerHex = await provider.request({ method: "eth_chainId" });
+          const providerChainId = parseChainId(providerHex);
+          if (providerChainId !== ARC_MAINNET_PAYROLL_CHAIN_ID) {
+            return emptyFail(
+              `Wallet provider is on chain ID ${providerChainId ?? "unknown"}. Switch to Arc Mainnet (5042) before executing.`
+            );
+          }
+        }
+      } catch {
+        return emptyFail("Could not verify active wallet network via provider.");
+      }
+
+      if (activeUsdcAddress.toLowerCase() !== "0x3600000000000000000000000000000000000000") {
+        return emptyFail("Invalid Arc Mainnet USDC token configuration.");
+      }
+
+      if (!isValidPayrollContractAddress(activePayrollAddress)) {
+        return emptyFail("ArcPayroll contract is not yet deployed/configured for Arc Mainnet.");
+      }
+
+      const readClient = publicClient ?? arcMainnetPublicClient;
+      const recipients = batch.contributors.map((c) => c.walletAddress as Address);
+      const amounts: bigint[] = [];
+
+      for (const c of batch.contributors) {
+        const rawSalary = String(c.salaryAmount).trim();
+        if (!/^\d+(\.\d{1,6})?$/.test(rawSalary)) {
+          return emptyFail(
+            `Invalid salary precision for ${c.fullName || c.walletAddress}. USDC supports positive decimal amounts up to 6 decimal places.`
+          );
+        }
+
+        let parsedAmount: bigint;
+        try {
+          parsedAmount = parseUnits(rawSalary, 6);
+        } catch (parseErr: unknown) {
+          const msg = parseErr instanceof Error ? parseErr.message : "Invalid salary decimal format.";
+          return emptyFail(`Invalid salary amount for ${c.fullName || c.walletAddress}: ${msg}`);
+        }
+
+        if (parsedAmount <= BigInt(0)) {
+          return emptyFail(`Salary amount for ${c.fullName || c.walletAddress} must be greater than zero USDC base units.`);
+        }
+
+        amounts.push(parsedAmount);
+      }
+
+      const totalAmountUnits = amounts.reduce((sum, current) => sum + current, BigInt(0));
+
+      // Verify contract deployment, USDC binding, and pause state
+      const bytecode = await readClient.getCode({ address: activePayrollAddress });
+      if (!bytecode || bytecode === "0x") {
+        return emptyFail(`No ArcPayroll contract bytecode found at ${activePayrollAddress} on Arc Mainnet.`);
+      }
+
+      const [configuredUsdc, isPaused] = await Promise.all([
+        readClient.readContract({
+          address: activePayrollAddress,
+          abi: PAYROLL_ABI,
+          functionName: "getUsdcToken",
+        }),
+        readClient.readContract({
+          address: activePayrollAddress,
+          abi: PAYROLL_ABI,
+          functionName: "paused",
+        }),
+      ]);
+
+      if (configuredUsdc.toLowerCase() !== activeUsdcAddress.toLowerCase()) {
+        return emptyFail(`ArcPayroll USDC mismatch (${configuredUsdc}). Expected ${activeUsdcAddress}.`);
+      }
+
+      if (isPaused) {
+        return emptyFail("ArcPayroll contract is currently paused.");
+      }
+
+      // Verify live on-chain balance & allowance
+      const [liveBalance, liveAllowance] = await Promise.all([
+        readClient.readContract({
+          address: activeUsdcAddress,
+          abi: ERC20_ABI,
+          functionName: "balanceOf",
+          args: [address],
+        }),
+        readClient.readContract({
+          address: activeUsdcAddress,
+          abi: ERC20_ABI,
+          functionName: "allowance",
+          args: [address, activePayrollAddress],
+        }),
+      ]);
+
+      if (liveBalance < totalAmountUnits) {
+        return emptyFail(
+          `Insufficient Arc Mainnet USDC balance. Have ${formatUnits(liveBalance, 6)} USDC, need ${formatUnits(totalAmountUnits, 6)} USDC.`
+        );
+      }
+
+      const allowanceSufficient = liveAllowance >= totalAmountUnits;
+
+      // Simulate transaction (approve if allowance is insufficient, otherwise batchPayEmployees)
+      if (!allowanceSufficient) {
+        await readClient.simulateContract({
+          account: address,
+          address: activeUsdcAddress,
+          abi: ERC20_ABI,
+          functionName: "approve",
+          args: [activePayrollAddress, totalAmountUnits],
+        });
+      } else {
+        await readClient.simulateContract({
+          account: address,
+          address: activePayrollAddress,
+          abi: PAYROLL_ABI,
+          functionName: "batchPayEmployees",
+          args: [recipients, amounts],
+        });
+      }
+
+      return {
+        ok: true,
+        allowanceSufficient,
+        needsApproval: !allowanceSufficient,
+        totalAmountUnits,
+        recipients,
+        amounts,
+      };
+    } catch (preflightErr: unknown) {
+      const errObj = preflightErr as { shortMessage?: string; message?: string };
+      const msg = errObj?.shortMessage || errObj?.message || "Arc Mainnet preflight check failed.";
+      return emptyFail(`Preflight check failed: ${msg}`);
+    }
+  };
+
+  const handleOpenPayoutModal = async () => {
+    if (!activeBatch) return;
+    setPayoutError(null);
+    setPreflightStatus({ state: "checking", message: "Running Arc Mainnet safety preflight...", allowanceSufficient: false });
+    setIsPayoutModalOpen(true);
+
+    try {
+      const check = await runMainnetPreflight(activeBatch);
+      if (check.ok) {
+        setPreflightStatus({
+          state: "passed",
+          message: check.needsApproval
+            ? "Preflight passed (USDC approval + batch simulation verified on Arc Mainnet)."
+            : "Preflight passed (balance, allowance & batch simulation verified on Arc Mainnet).",
+          allowanceSufficient: check.allowanceSufficient,
+        });
+      } else {
+        setPreflightStatus({
+          state: "failed",
+          message: check.error || "Preflight verification failed.",
+          allowanceSufficient: false,
+        });
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Preflight check failed";
+      setPreflightStatus({
+        state: "failed",
+        message: msg,
+        allowanceSufficient: false,
+      });
+    }
+  };
+
+  // Batch USDC Payout through ArcPayroll contract on Arc Mainnet (5042)
   const handleExecutePayout = async () => {
     const activeBatch = batches.find(b => b.id === activeBatchId);
     if (!activeBatch || !address || isActionPending) return;
 
-    if (activeBatch.creatorAddress && activeBatch.creatorAddress.toLowerCase() !== address.toLowerCase()) {
-      setPayoutError("Unauthorized: Connected wallet does not match the batch creator wallet.");
+    setError(null);
+    setSuccess(null);
+    setPayoutError(null);
+
+    let preflight: Awaited<ReturnType<typeof runMainnetPreflight>>;
+    try {
+      preflight = await runMainnetPreflight(activeBatch);
+    } catch (preflightErr: unknown) {
+      const msg = preflightErr instanceof Error ? preflightErr.message : "Mainnet safety preflight failed.";
+      setPayoutError(msg);
+      setPreflightStatus({
+        state: "failed",
+        message: msg,
+        allowanceSufficient: false,
+      });
       return;
     }
 
-    setError(null);
-    setSuccess(null);
-    // Strict chain and network verification
-    if (selectedChain === "Arc" && chainId !== 5042002) {
-      setPayoutError("Please switch your wallet network to Arc Testnet to execute Arc payroll payouts.");
+    if (!preflight.ok) {
+      setPayoutError(preflight.error || "Mainnet safety preflight failed.");
+      setPreflightStatus({
+        state: "failed",
+        message: preflight.error || "Mainnet safety preflight failed.",
+        allowanceSufficient: false,
+      });
       return;
     }
-    if (selectedChain === "Base" && chainId !== 84532) {
-      setPayoutError("Please switch your wallet network to Base Sepolia to execute Base payroll payouts.");
-      return;
-    }
-    if (!activePayrollAddress || !activeUsdcAddress) {
-      setPayoutError(`Payroll contract or USDC address not configured for ${activeChainConfig.name}.`);
-      return;
-    }
-    if (!activeBatch.contributors || activeBatch.contributors.length === 0) {
-      setPayoutError("No contributors found in the selected batch.");
-      return;
-    }
+
+    const payrollAddress = activePayrollAddress as Address;
+    const readClient = publicClient ?? arcMainnetPublicClient;
+    const { recipients, amounts, totalAmountUnits } = preflight;
 
     setIsExecuting(true);
     setCurrentExecutionIndex(-2); // -2 is Approval state
@@ -788,10 +1159,6 @@ export default function PayrollPage() {
     }));
 
     try {
-      const recipients = activeBatch.contributors.map(c => c.walletAddress as Address);
-      const amounts = activeBatch.contributors.map(c => parseUnits(String(c.salaryAmount), 6));
-      const totalAmountUnits = amounts.reduce((sum, current) => sum + current, BigInt(0));
-
       const timestamp = new Date().toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
@@ -801,60 +1168,56 @@ export default function PayrollPage() {
       });
 
       // Step 1: Check and approve USDC allowance
-      if (usdcAllowance === undefined || usdcAllowance < totalAmountUnits) {
-        let approveHash;
-        try {
-          approveHash = await writeContractAsync({
-            abi: ERC20_ABI,
-            functionName: "approve",
-            address: activeUsdcAddress,
-            args: [activePayrollAddress, totalAmountUnits],
-            chainId: activeChainId,
-            ...(selectedChain === "Base" ? { dataSuffix: BASE_BUILDER_DATA_SUFFIX } : {}),
-          });
-        } catch (err: unknown) {
-          console.error("[DEBUG ERROR] [writeContractAsync - approve] failed. Exact Function: approve. Line: 580. Complete Error Object:", err);
-          throw err;
+      if (preflight.needsApproval) {
+        const approveHash = await writeContractAsync({
+          abi: ERC20_ABI,
+          functionName: "approve",
+          address: activeUsdcAddress,
+          args: [payrollAddress, totalAmountUnits],
+          chainId: activeChainId,
+        });
+
+        const approveReceipt = await readClient.waitForTransactionReceipt({ hash: approveHash });
+        if (approveReceipt.status !== "success") {
+          throw new Error("USDC approval transaction reverted on Arc Mainnet.");
         }
 
-        if (publicClient) {
-          try {
-            await publicClient.waitForTransactionReceipt({ hash: approveHash });
-          } catch (err: unknown) {
-            console.error("[DEBUG ERROR] [waitForTransactionReceipt - approve] failed. Exact Function: waitForTransactionReceipt (approve). Line: 608. Complete Error Object:", err);
-            throw err;
-          }
+        const updatedAllowance = await readClient.readContract({
+          address: activeUsdcAddress,
+          abi: ERC20_ABI,
+          functionName: "allowance",
+          args: [address, payrollAddress],
+        });
+        if (updatedAllowance < totalAmountUnits) {
+          throw new Error("USDC allowance after approval is still below required payroll total.");
         }
       }
 
-      // Step 2: batchPayEmployees execution
+      // Step 2: Simulate batchPayEmployees with confirmed allowance, then execute
+      await readClient.simulateContract({
+        account: address,
+        address: payrollAddress,
+        abi: PAYROLL_ABI,
+        functionName: "batchPayEmployees",
+        args: [recipients, amounts],
+      });
+
       setCurrentExecutionIndex(-1); // -1 signifies broadcasting payouts
 
-      let batchHash;
-      try {
-        batchHash = await writeContractAsync({
-          address: activePayrollAddress,
-          abi: PAYROLL_ABI,
-          functionName: "batchPayEmployees",
-          args: [recipients, amounts],
-          chainId: activeChainId,
-          ...(selectedChain === "Base" ? { dataSuffix: BASE_BUILDER_DATA_SUFFIX } : {}),
-        });
-      } catch (err: unknown) {
-        console.error("[DEBUG ERROR] [writeContractAsync - batchPayEmployees] failed. Exact Function: batchPayEmployees. Line: 639. Complete Error Object:", err);
-        throw err;
+      const batchHash = await writeContractAsync({
+        address: payrollAddress,
+        abi: PAYROLL_ABI,
+        functionName: "batchPayEmployees",
+        args: [recipients, amounts],
+        chainId: activeChainId,
+      });
+
+      const batchReceipt = await readClient.waitForTransactionReceipt({ hash: batchHash });
+      if (batchReceipt.status !== "success") {
+        throw new Error("Payroll batch transaction reverted on Arc Mainnet.");
       }
 
-      if (publicClient) {
-        try {
-          await publicClient.waitForTransactionReceipt({ hash: batchHash });
-        } catch (err: unknown) {
-          console.error("[DEBUG ERROR] [waitForTransactionReceipt - batchPayEmployees] failed. Exact Function: waitForTransactionReceipt (batchPayEmployees). Line: 667. Complete Error Object:", err);
-          throw err;
-        }
-      }
-
-      // Success: Mark all as Paid
+      // Success: Mark all as Paid on Arc Mainnet
       for (let i = 0; i < updatedContributors.length; i++) {
         updatedContributors[i].status = "Paid";
         updatedContributors[i].txHash = batchHash;
@@ -872,7 +1235,7 @@ export default function PayrollPage() {
       );
 
       saveBatches(finalBatchesList);
-      setSuccess("Payroll batch executed successfully! All payments transferred.");
+      setSuccess("Payroll batch executed successfully on Arc Mainnet! All payments transferred.");
       setIsPayoutModalOpen(false);
 
     } catch (error) {
@@ -994,40 +1357,22 @@ export default function PayrollPage() {
             description="Generate weekly and monthly payroll rosters, verify smart contract alignment, and execute stablecoin payouts."
           />
 
-          {/* Chain Selector: Arc Testnet vs Base Sepolia */}
-          <div className="flex items-center gap-1.5 p-1.5 bg-[#070e1c]/90 rounded-2xl border border-white/10 backdrop-blur-md shrink-0 shadow-lg">
-            <button
-              type="button"
-              onClick={() => handleSelectChain("Arc")}
-              className={cn(
-                "flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-                selectedChain === "Arc"
-                  ? "bg-purple-600/90 text-white shadow-[0_0_16px_rgba(168,85,247,0.4)] border border-purple-400/30"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
-              )}
+          {/* Active Execution Network: Arc Mainnet (5042) */}
+          <div className="flex items-center gap-2 px-4 py-2 bg-[#070e1c]/90 rounded-2xl border border-emerald-500/25 backdrop-blur-md shrink-0 shadow-lg">
+            <Image src="/chains/arc.png" alt="Arc Mainnet" width={18} height={18} className="rounded-full" />
+            <span className="text-xs font-semibold text-white">Arc Mainnet</span>
+            <Badge
+              variant="outline"
+              className="text-[10px] font-mono border-emerald-500/30 bg-emerald-500/10 text-emerald-300 px-1.5 py-0"
             >
-              <Image src="/chains/arc.png" alt="Arc" width={18} height={18} className="rounded-full" />
-              <span>Arc Testnet</span>
-              {selectedChain === "Arc" && (
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectChain("Base")}
+              5042
+            </Badge>
+            <span
               className={cn(
-                "flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer",
-                selectedChain === "Base"
-                  ? "bg-[#0052FF] text-white shadow-[0_0_16px_rgba(0,82,255,0.4)] border border-blue-400/30"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                "w-1.5 h-1.5 rounded-full",
+                isWalletOnSelectedChain ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
               )}
-            >
-              <Image src="/chains/base.png" alt="Base" width={18} height={18} className="rounded-full" />
-              <span>Base Sepolia</span>
-              {selectedChain === "Base" && (
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-300 animate-pulse" />
-              )}
-            </button>
+            />
           </div>
         </div>
 
@@ -1174,7 +1519,7 @@ export default function PayrollPage() {
               </div>
               <h3 className="text-lg font-bold text-white mb-2">Payroll Access Locked</h3>
               <p className="text-xs text-slate-400 mt-1 mb-6 max-w-sm mx-auto leading-relaxed">
-                Connect your founder wallet in the header navigation to generate payroll batches and manage contributor payouts.
+                Connect your wallet in the header navigation to generate payroll batches and manage contributor payouts.
               </p>
               <div className="flex justify-center">
                 <ConnectWalletButton />
@@ -1346,9 +1691,7 @@ export default function PayrollPage() {
                         Smart Contract Status
                       </CardTitle>
                       <CardDescription className="text-[10px] text-slate-500 mt-0.5">
-                        {selectedChain === "Arc"
-                          ? "Aligned with Arc Testnet deployment address"
-                          : "Base Sepolia deployment configuration"}
+                        Arc Mainnet deployment &amp; USDC configuration
                       </CardDescription>
                     </div>
                     <Badge
@@ -1377,38 +1720,59 @@ export default function PayrollPage() {
                       </span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-white/5">
+                      <span className="text-slate-400">USDC Token</span>
+                      <span className="font-mono text-[10px] text-slate-300">
+                        {shortenAddress(activeUsdcAddress)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-1 border-b border-white/5">
                       <span className="text-slate-400">Status</span>
-                      <span className="font-semibold text-emerald-400">
-                        {activeChainConfig.statusLabel}
+                      <span
+                        className={cn(
+                          "font-semibold",
+                          contractVerification.status === "verified"
+                            ? "text-emerald-400"
+                            : contractVerification.status === "checking"
+                            ? "text-blue-400"
+                            : "text-amber-400"
+                        )}
+                      >
+                        {contractVerification.message}
                       </span>
                     </div>
                     <div className="pt-2">
                       <span className="text-slate-500 text-[10px] uppercase font-bold block mb-1">Contract Address</span>
-                      <div className="flex items-center justify-between gap-2 bg-white/5 border border-white/8 rounded-lg p-2 font-mono text-[10px] text-slate-300">
-                        <span className="truncate">{activePayrollAddress}</span>
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          <button
-                            onClick={() => handleCopy("contract-addr", activePayrollAddress)}
-                            className="p-1 hover:bg-white/10 rounded text-slate-400 hover:text-white transition-colors"
-                            title="Copy Address"
-                          >
-                            {copiedId === "contract-addr" ? (
-                              <Check className="h-3.5 w-3.5 text-emerald-400" />
-                            ) : (
-                              <Copy className="h-3.5 w-3.5" />
-                            )}
-                          </button>
-                          <a
-                            href={`${activeChainConfig.explorerUrl}/address/${activePayrollAddress}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="p-1 hover:bg-white/10 rounded text-slate-400 hover:text-white transition-colors"
-                            title={`View on ${selectedChain === "Base" ? "BaseScan" : "ArcScan"}`}
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                          </a>
+                      {isContractConfigured ? (
+                        <div className="flex items-center justify-between gap-2 bg-white/5 border border-white/8 rounded-lg p-2 font-mono text-[10px] text-slate-300">
+                          <span className="truncate">{activePayrollAddress}</span>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <button
+                              onClick={() => handleCopy("contract-addr", activePayrollAddress)}
+                              className="p-1 hover:bg-white/10 rounded text-slate-400 hover:text-white transition-colors"
+                              title="Copy Address"
+                            >
+                              {copiedId === "contract-addr" ? (
+                                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                              ) : (
+                                <Copy className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                            <a
+                              href={`${activeChainConfig.explorerUrl}/address/${activePayrollAddress}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="p-1 hover:bg-white/10 rounded text-slate-400 hover:text-white transition-colors"
+                              title="View on Arc Explorer"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
+                          </div>
                         </div>
-                      </div>
+                      ) : (
+                        <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2 text-[10px] text-amber-300">
+                          Not deployed yet — set <span className="font-mono">NEXT_PUBLIC_ARC_MAINNET_PAYROLL_ADDRESS</span> after deploying ArcPayroll.
+                        </div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -1461,7 +1825,14 @@ export default function PayrollPage() {
                         {liveActivities.map((act) => (
                           <div key={act.id} className="flex items-center justify-between text-xs border-b border-white/5 pb-2.5 last:border-0 last:pb-0">
                             <div>
-                              <p className="font-semibold text-white">{act.contributorName}</p>
+                              <div className="flex items-center gap-1.5">
+                                <p className="font-semibold text-white">{act.contributorName}</p>
+                                {act.isTestnet && (
+                                  <span className="text-[9px] px-1.5 py-0 rounded bg-slate-500/20 text-slate-400 border border-white/10">
+                                    Testnet
+                                  </span>
+                                )}
+                              </div>
                               <p className="text-[10px] text-slate-500 mt-0.5">{act.role} · {act.date}</p>
                             </div>
                             <div className="text-right">
@@ -1509,9 +1880,22 @@ export default function PayrollPage() {
                       <div className="border-0 bg-[#060f24]/90 rounded-2xl p-5 space-y-5">
 
                         <div>
-                          <Badge variant="blue" className="mb-2">
-                            {activeBatch.type || "Monthly"} Run
-                          </Badge>
+                          <div className="flex flex-wrap items-center gap-2 mb-2">
+                            <Badge variant="blue">
+                              {activeBatch.type || "Monthly"} Run
+                            </Badge>
+                            <Badge
+                              variant="outline"
+                              className={cn(
+                                "text-[10px]",
+                                isLegacyTestnetBatch(activeBatch)
+                                  ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                                  : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                              )}
+                            >
+                              {getPayrollBatchNetworkLabel(activeBatch)}
+                            </Badge>
+                          </div>
                           <h3 className="text-lg font-bold text-white leading-tight">{activeBatch.month}</h3>
                           <p className="text-xs text-slate-400 mt-1">
                             {activeBatch.recipientsCount} Contributors · {activeBatch.totalAmount.toLocaleString()} USDC
@@ -1611,25 +1995,27 @@ export default function PayrollPage() {
                                   <Lock className="h-4 w-4" />
                                   Connect Wallet to Execute
                                 </Button>
+                              ) : isLegacyTestnetBatch(activeBatch) ? (
+                                <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-300 leading-relaxed">
+                                  This batch was created on {getPayrollBatchNetworkLabel(activeBatch)}. Historical Testnet batches cannot be executed on Arc Mainnet — generate a new Arc Mainnet batch to pay contributors.
+                                </div>
                               ) : !isWalletOnSelectedChain ? (
                                 <div className="space-y-2">
                                   <p className="text-xs text-amber-300/90 leading-relaxed">
-                                    {selectedChain === "Arc"
-                                      ? `Payroll target is Arc Testnet. Switch wallet from ${chainId === 84532 ? "Base Sepolia" : "current network"} to Arc Testnet.`
-                                      : `Payroll target is Base Sepolia. Switch wallet from ${chainId === 5042002 ? "Arc Testnet" : "current network"} to Base Sepolia.`}
+                                    Payroll executes exclusively on Arc Mainnet (5042). Switch your wallet to Arc Mainnet to review and sign payouts.
                                   </p>
                                   <Button
-                                    onClick={() => handleSwitchToChain(selectedChain)}
+                                    onClick={handleSwitchToArcMainnet}
                                     disabled={isActionPending}
                                     className="w-full btn-electric gap-2"
                                   >
                                     <Send className="h-4 w-4" />
-                                    {isSwitching ? "Switching..." : `Switch Network to ${activeChainConfig.name}`}
+                                    {isSwitching || isNetworkSettingUp ? "Switching..." : `Switch Network to ${activeChainConfig.name}`}
                                   </Button>
                                 </div>
                               ) : (
                                 <Button
-                                  onClick={() => setIsPayoutModalOpen(true)}
+                                  onClick={handleOpenPayoutModal}
                                   disabled={isActionPending}
                                   className="w-full btn-electric gap-2"
                                 >
@@ -1845,7 +2231,18 @@ export default function PayrollPage() {
                               )}
                             >
                               <div className="space-y-1 min-w-0 pr-2">
-                                <p className="font-semibold text-white text-sm truncate">{b.month}</p>
+                                <div className="flex items-center gap-2">
+                                  <p className="font-semibold text-white text-sm truncate">{b.month}</p>
+                                  {isLegacyTestnetBatch(b) ? (
+                                    <span className="text-[9px] px-1.5 py-0 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20 shrink-0">
+                                      Testnet
+                                    </span>
+                                  ) : (
+                                    <span className="text-[9px] px-1.5 py-0 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 shrink-0">
+                                      Mainnet
+                                    </span>
+                                  )}
+                                </div>
                                 <p className="text-[10px] text-slate-400">
                                   {b.recipientsCount} Recipients · {b.totalAmount.toLocaleString()} USDC
                                 </p>
@@ -1898,9 +2295,7 @@ export default function PayrollPage() {
                 <div>
                   <h3 className="text-lg font-bold text-white">Confirm Payroll Payouts</h3>
                   <p className="text-xs text-slate-400 mt-1">
-                    {selectedChain === "Arc"
-                      ? "Batch payroll execution through the ArcPayroll smart contract on Arc Testnet."
-                      : "Base Sepolia Payroll deployment status."}
+                    Batch USDC execution through the ArcPayroll smart contract on Arc Mainnet (Chain ID 5042).
                   </p>
                 </div>
                 {!isExecuting && (
@@ -1922,10 +2317,33 @@ export default function PayrollPage() {
                 </div>
               )}
 
+              {/* Mainnet Preflight Status */}
+              {preflightStatus.state !== "idle" && (
+                <div
+                  className={cn(
+                    "mb-4 text-xs rounded-xl p-3 flex gap-2 border",
+                    preflightStatus.state === "passed"
+                      ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-300"
+                      : preflightStatus.state === "checking"
+                      ? "bg-blue-500/10 border-blue-500/20 text-blue-300"
+                      : "bg-rose-500/10 border-rose-500/20 text-rose-300"
+                  )}
+                >
+                  {preflightStatus.state === "checking" ? (
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin mt-0.5" />
+                  ) : preflightStatus.state === "passed" ? (
+                    <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertOctagon className="h-4 w-4 shrink-0 mt-0.5" />
+                  )}
+                  <span>{preflightStatus.message}</span>
+                </div>
+              )}
+
               {/* Founder wallet balance info */}
               <div className="mb-4 rounded-xl border border-white/8 bg-white/5 p-4 grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-slate-500 text-xs">FOUNDER WALLET BALANCE</p>
+                  <p className="text-slate-500 text-xs">WALLET USDC BALANCE (ARC MAINNET)</p>
                   <p className={cn(
                     "font-bold mt-1",
                     isConnected ? "gradient-text inline-block" : "text-white"
@@ -1941,14 +2359,24 @@ export default function PayrollPage() {
                     {activeBatch.totalAmount.toLocaleString()} USDC
                   </p>
                 </div>
+                <div className="col-span-2 pt-2 border-t border-white/5 text-[11px] font-mono text-slate-400 flex flex-col gap-1">
+                  <div className="flex justify-between gap-2">
+                    <span className="font-sans text-slate-500">USDC Token:</span>
+                    <span className="truncate">{activeUsdcAddress}</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="font-sans text-slate-500">Payroll Contract:</span>
+                    <span className="truncate">{isContractConfigured ? activePayrollAddress : "Not configured"}</span>
+                  </div>
+                </div>
               </div>
 
               {/* Warning for insufficient balance */}
               {isConnected && usdcBalance !== undefined && usdcBalanceFormatted < activeBatch.totalAmount && (
-                <div className="mb-4 text-xs text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 flex gap-2">
-                  <AlertCircle className="h-5 w-5 shrink-0 text-amber-400 mt-0.5" />
+                <div className="mb-4 text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl p-3 flex gap-2">
+                  <AlertCircle className="h-5 w-5 shrink-0 text-rose-400 mt-0.5" />
                   <p className="leading-relaxed">
-                    <strong>Warning:</strong> Your USDC balance is less than the total payroll amount. Transactions might revert due to insufficient funds. Visit the Faucet to claim test tokens.
+                    <strong>Insufficient Mainnet USDC:</strong> Your Arc Mainnet USDC balance is less than the total payroll amount. Fund your wallet with USDC on Arc Mainnet before executing.
                   </p>
                 </div>
               )}
@@ -2006,26 +2434,12 @@ export default function PayrollPage() {
               <div className="flex justify-end gap-3 pt-4 border-t border-white/5 mt-6">
                 {!isConnected ? (
                   <div className="text-xs text-amber-400 bg-amber-500/5 border border-amber-500/10 rounded-lg p-2.5 w-full text-center">
-                    Please connect your founder wallet in the header navigation to execute payouts.
+                    Please connect your wallet in the header navigation to execute payouts.
                   </div>
                 ) : !isWalletOnSelectedChain ? (
                   <div className="flex flex-col gap-3 w-full">
                     <div className="text-xs text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-center leading-relaxed">
-                      {selectedChain === "Arc"
-                        ? chainId === 84532
-                          ? "Wallet connected to Base Sepolia. Please switch to Arc Testnet to execute Arc payroll payouts."
-                          : chainId === 5042
-                          ? "Wallet connected to Arc Mainnet. Payroll contracts are deployed on Arc Testnet. Please switch to Arc Testnet to execute payouts."
-                          : chainId === 8453
-                          ? "Wallet connected to Base Mainnet. Payroll contracts are deployed on Arc Testnet. Please switch to Arc Testnet to execute payouts."
-                          : "Please switch to Arc Testnet to execute payouts."
-                        : chainId === 5042002
-                          ? "Wallet connected to Arc Testnet. Please switch to Base Sepolia to execute Base payroll payouts."
-                          : chainId === 5042
-                          ? "Wallet connected to Arc Mainnet. Payroll contracts are deployed on Base Sepolia. Please switch to Base Sepolia to execute Base payroll payouts."
-                          : chainId === 8453
-                          ? "Wallet connected to Base Mainnet. Payroll contracts are deployed on Base Sepolia. Please switch to Base Sepolia to execute Base payroll payouts."
-                          : "Please switch to Base Sepolia to execute Base payroll payouts."}
+                      Wallet is not on Arc Mainnet (Chain ID 5042). Switch to Arc Mainnet to execute real USDC payroll payouts.
                     </div>
                     <div className="flex justify-end gap-3">
                       <Button
@@ -2036,11 +2450,11 @@ export default function PayrollPage() {
                         Cancel
                       </Button>
                       <Button
-                        onClick={() => handleSwitchToChain(selectedChain)}
+                        onClick={handleSwitchToArcMainnet}
                         disabled={isActionPending}
                         className="btn-electric"
                       >
-                        {isSwitching ? "Switching..." : `Switch to ${activeChainConfig.name}`}
+                        {isSwitching || isNetworkSettingUp ? "Switching..." : `Switch to ${activeChainConfig.name}`}
                       </Button>
                     </div>
                   </div>
@@ -2056,7 +2470,11 @@ export default function PayrollPage() {
                         </Button>
                         <Button
                           onClick={handleExecutePayout}
-                          disabled={isActionPending}
+                          disabled={
+                            isActionPending ||
+                            preflightStatus.state !== "passed" ||
+                            contractVerification.status !== "verified"
+                          }
                           className="btn-electric gap-2"
                         >
                           <Send className="h-4 w-4" />

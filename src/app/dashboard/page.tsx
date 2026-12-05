@@ -15,6 +15,8 @@ import { formatUnits } from "viem";
 import { AppShell } from "@/components/layout/app-shell";
 import { Card, CardContent } from "@/components/ui/card";
 import { useArcWallet } from "@/components/wallet/use-arc-wallet";
+import { ARC_MAINNET_TOKENS } from "@/config/arc-mainnet";
+import { ARC_MAINNET_PAYROLL_CHAIN_ID } from "@/config/payroll-mainnet";
 import { cn } from "@/lib/utils";
 
 type Contributor = {
@@ -43,6 +45,7 @@ type PayrollBatch = {
   period?: string;
   weekStart?: string;
   weekEnd?: string;
+  chainId?: number;
   contributors: {
     id: string;
     fullName: string;
@@ -57,7 +60,7 @@ type PayrollBatch = {
   }[];
 };
 
-const USDC_ADDRESS = "0x3600000000000000000000000000000000000000";
+const USDC_ADDRESS = ARC_MAINNET_TOKENS.USDC.address;
 const ERC20_ABI = [
   {
     name: "balanceOf",
@@ -70,19 +73,20 @@ const ERC20_ABI = [
 
 export default function DashboardPage() {
   const [mounted, setMounted] = useState(false);
-  const { isConnected, address, isArcTestnet } = useArcWallet();
+  const { isConnected, address, isArcMainnet } = useArcWallet();
   const [contributors, setContributors] = useState<Contributor[]>([]);
   const [batches, setBatches] = useState<PayrollBatch[]>([]);
   const [storageError, setStorageError] = useState(false);
 
-  // USDC balance read
+  // Arc Mainnet USDC balance read
   const { data: usdcBalance, isLoading: isBalanceLoading } = useReadContract({
     address: USDC_ADDRESS,
     abi: ERC20_ABI,
     functionName: "balanceOf",
-    args: isArcTestnet && address ? [address] : undefined,
+    chainId: ARC_MAINNET_PAYROLL_CHAIN_ID,
+    args: isArcMainnet && address ? [address] : undefined,
     query: {
-      enabled: !!isArcTestnet && !!address,
+      enabled: !!isArcMainnet && !!address,
     }
   });
 
@@ -206,9 +210,13 @@ export default function DashboardPage() {
     );
   }
 
-  // Calculations
+  // Calculations (only count Arc Mainnet payouts as Mainnet USDC paid)
   const totalPaid = batches.reduce((sum, b) => {
-    if ((b.status === "Paid" || b.status === "Partially Paid") && b.executedAt) {
+    if (
+      b.chainId === ARC_MAINNET_PAYROLL_CHAIN_ID &&
+      (b.status === "Paid" || b.status === "Partially Paid") &&
+      b.executedAt
+    ) {
       const paidContributors = b.contributors.filter(
         c => c.status === "Paid" && c.txHash
       );
@@ -231,9 +239,11 @@ export default function DashboardPage() {
   // Determine Next Payroll Date
   let nextPayrollDateVal = "No payroll scheduled";
 
-  // First, check unexecuted batches from localStorage
+  // First, check unexecuted Arc Mainnet batches from localStorage
   const unexecutedBatch = batches.find(
-    b => b.status === "Draft" || b.status === "Pending" || b.status === "Approved"
+    b =>
+      b.chainId === ARC_MAINNET_PAYROLL_CHAIN_ID &&
+      (b.status === "Draft" || b.status === "Pending" || b.status === "Approved")
   );
 
   if (unexecutedBatch) {
@@ -348,8 +358,8 @@ export default function DashboardPage() {
               )}>
                 {!isConnected 
                   ? "Disconnected"
-                  : !isArcTestnet
-                    ? "Switch Network"
+                  : !isArcMainnet
+                    ? "Switch to Arc Mainnet"
                     : isBalanceLoading
                       ? "Loading..."
                       : `${usdcBalanceFormatted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDC`
