@@ -1434,55 +1434,12 @@ export default function LandingPage() {
                 </li>
               </ul>
             </div>
-
-            {/* Testnet Environment Section (Naturally Integrated) */}
-            <div className="lg:col-span-4">
-              <div
-                className="rounded-2xl p-5 border relative overflow-hidden"
-                style={{
-                  background: "linear-gradient(135deg, rgba(37, 99, 255, 0.08) 0%, rgba(109, 93, 252, 0.04) 100%)",
-                  borderColor: "rgba(79, 140, 255, 0.20)",
-                  boxShadow: "0 8px 32px -8px rgba(37, 99, 255, 0.15)",
-                }}
-              >
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <Badge variant="outline" className="text-xs font-semibold">
-                    Testnet Environment
-                  </Badge>
-                  <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                    <span className="text-[11px] font-medium text-emerald-400">Rails Active</span>
-                  </div>
-                </div>
-
-                <p className="text-xs leading-relaxed text-slate-300 mb-4">
-                  PayGrix operates across Arc and Base networks on both Mainnet and Testnet.
-                </p>
-
-                <div className="pt-3 border-t border-[#4f8cff]/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-                  <span className="font-mono text-slate-400">Arc Testnet · Chain ID 5042002</span>
-                  <a
-                    href="https://testnet.arcscan.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#4f8cff] hover:underline inline-flex items-center gap-1"
-                  >
-                    ArcScan <ArrowUpRight className="h-2.5 w-2.5" />
-                  </a>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Bottom sub-footer row */}
           <div className="mt-12 pt-6 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <p>PayGrix · Arc Testnet · Chain ID 5042002</p>
-              <span className="hidden sm:inline text-slate-700">•</span>
-              <div className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-slate-400 font-medium">Testnet connected</span>
-              </div>
+              <p>PayGrix</p>
             </div>
 
             <div className="flex items-center gap-3">
