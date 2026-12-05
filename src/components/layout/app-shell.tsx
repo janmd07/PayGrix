@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const { isConnected, chainId } = useArcWallet();
+  const { isConnected } = useArcWallet();
   const ProductIcon = productNavItem.icon;
 
   useEffect(() => {
