@@ -59,6 +59,20 @@ import {
 import { arcMainnetPublicClient } from "@/lib/arc-mainnet-client";
 import { cn } from "@/lib/utils";
 
+const LEGACY_PAYROLL_STORAGE_PREFIXES = ["arc_contributors_", "arc_payroll_batches_"] as const;
+
+function clearLegacyPayrollStorage() {
+  try {
+    const legacyKeys = Object.keys(localStorage).filter((key) =>
+      LEGACY_PAYROLL_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix))
+    );
+    legacyKeys.forEach((key) => localStorage.removeItem(key));
+    localStorage.setItem("paygrix_payroll_legacy_cleanup_v1", "done");
+  } catch (error) {
+    console.warn("[PayGrix] Could not clear legacy payroll data in this browser:", error);
+  }
+}
+
 const ARC_MAINNET_PAYROLL_CONFIG = {
   id: ARC_MAINNET_PAYROLL_CHAIN_ID,
   name: ARC_MAINNET_PAYROLL_CHAIN_NAME,
@@ -466,6 +480,7 @@ export default function PayrollPage() {
   }, [isUsdcAllowanceError, usdcAllowanceError, address, isWalletOnSelectedChain]);
 
   useEffect(() => {
+    clearLegacyPayrollStorage();
     setMounted(true);
     // Generate weekly periods for current year
     const currentYear = new Date().getFullYear();
