@@ -45,6 +45,20 @@ type Contributor = {
   payoutDay: number | string;
 };
 
+const LEGACY_PAYROLL_STORAGE_PREFIXES = ["arc_contributors_", "arc_payroll_batches_"] as const;
+
+function clearLegacyPayrollStorage() {
+  try {
+    const legacyKeys = Object.keys(localStorage).filter((key) =>
+      LEGACY_PAYROLL_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix))
+    );
+    legacyKeys.forEach((key) => localStorage.removeItem(key));
+    localStorage.setItem("paygrix_payroll_legacy_cleanup_v1", "done");
+  } catch (error) {
+    console.warn("[PayGrix] Could not clear legacy payroll data in this browser:", error);
+  }
+}
+
 const initialForm = {
   fullName: "",
   walletAddress: "",
@@ -79,6 +93,7 @@ export default function ContributorsPage() {
   const FILTER_OPTIONS = ["All", "Active", "Weekly", "Monthly", "High payout"] as const;
 
   useEffect(() => {
+    clearLegacyPayrollStorage();
     setMounted(true);
   }, []);
 
