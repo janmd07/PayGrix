@@ -20,7 +20,7 @@ export function parseChainId(chainId: unknown): number | null {
 import { useAccount, useSwitchChain } from "wagmi";
 import { ensureWalletNetwork } from "@/lib/network-switch";
 import { EIP1193Provider, erc20Abi, parseUnits, encodeFunctionData } from "viem";
-import { basePublicClient, baseMainnetPublicClient, clearBaseBalanceCache } from "@/lib/base-client";
+import { baseMainnetPublicClient, clearBaseBalanceCache } from "@/lib/base-client";
 import { sanitizeExecutionError } from "@/lib/arc-read-infra";
 import { SWAP_CHAINS, SupportedSwapChain } from "@/config/swap-config";
 import { appendBaseBuilderSuffix } from "@/config/base-builder-code";
@@ -535,116 +535,6 @@ type ExtendedEIP1193Provider = {
         return {
           txHash: swapTx,
           amountOut: buildResult.quote.formattedAmountOut,
-        };
-      }
-
-      // ==========================================
-      // BRANCH 1: BASE SEPOLIA SWAP
-      // ==========================================
-      if (network === "Base") {
-        const targetChainId = chainConfig.id; // 84532
-        const routerAddress = chainConfig.routerAddress; // SwapRouter02 (Base Sepolia)
-
-        // Strict safety guard: verify wallet is connected to Base Sepolia (0x14a34 / 84532)
-        if (providerChainId !== targetChainId) {
-          throw new Error(
-            `Wrong network: Connected wallet chain ID is ${providerChainId ?? "unknown"}, but Base Sepolia requires ${targetChainId} (0x14a34).`
-          );
-        }
-
-        // Step 1: Check Allowance & Approve for SwapRouter02 if necessary (native ETH requires NO approval)
-        const isNativeEthIn = tokenIn === "ETH";
-        if (!isNativeEthIn) {
-          setStatus("approving");
-          const currentAllowance = await basePublicClient.readContract({
-            address: tokenInAddress,
-            abi: erc20Abi,
-            functionName: "allowance",
-            args: [address, routerAddress],
-          });
-
-          if (currentAllowance < rawAmount) {
-            console.log("[SWAP BASE] Requesting token approval for SwapRouter02...");
-            const approveData = encodeFunctionData({
-              abi: erc20Abi,
-              functionName: "approve",
-              args: [routerAddress, rawAmount],
-            });
-
-            const approveTx = (await provider.request({
-              method: "eth_sendTransaction",
-              params: [
-                {
-                  from: address,
-                  to: tokenInAddress,
-                  data: appendBaseBuilderSuffix(approveData),
-                  value: "0x0",
-                },
-              ],
-            })) as string;
-
-            console.log("[SWAP BASE] Approval submitted:", approveTx);
-            await basePublicClient.waitForTransactionReceipt({ hash: approveTx as `0x${string}` });
-          }
-        }
-
-        // Step 2: Build transaction parameters from server route
-        setStatus("waiting-wallet");
-        const buildRes = await fetch("/api/swap/build", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tokenInAddress,
-            tokenInChain: "Base",
-            tokenOutAddress,
-            tokenOutChain: "Base",
-            fromAddress: address,
-            toAddress: address,
-            amount: rawAmount.toString(),
-            slippageBps: 100, // 1%
-          }),
-        });
-
-        const buildData = await buildRes.json();
-        if (!buildRes.ok) {
-          throw new Error(buildData.error || "Failed to build transaction parameters for Base.");
-        }
-
-        const targetAddress = (buildData?.transaction?.to || routerAddress) as `0x${string}`;
-        const swapCalldata = buildData?.transaction?.data as `0x${string}`;
-        const swapValue = ((buildData?.transaction?.value as string) || "0x0") as `0x${string}`;
-
-        if (!swapCalldata) {
-          throw new Error("Invalid transaction payload received from server for Base swap.");
-        }
-
-        // Step 3: Execute Swap
-        setStatus("swapping");
-        console.log("[SWAP BASE] Executing swap on SwapRouter02:", { to: targetAddress, from: address, value: swapValue });
-        const txHashResult = (await provider.request({
-          method: "eth_sendTransaction",
-          params: [
-            {
-              from: address,
-              to: targetAddress,
-              data: appendBaseBuilderSuffix(swapCalldata),
-              value: swapValue,
-            },
-          ],
-        })) as string;
-
-        setTxHash(txHashResult);
-
-        // Step 4: Await Receipt
-        const receipt = await basePublicClient.waitForTransactionReceipt({ hash: txHashResult as `0x${string}` });
-        if (receipt.status === "reverted") {
-          throw new Error("Swap transaction reverted on Base.");
-        }
-
-        setStatus("completed");
-        return {
-          txHash: txHashResult,
-          amountOut: (parseFloat(buildData.estimatedAmount) / Math.pow(10, decimalsOut)).toString(),
         };
       }
 
