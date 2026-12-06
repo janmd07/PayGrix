@@ -1,9 +1,9 @@
-export type SupportedSwapChain = "ArcMainnet" | "BaseMainnet" | "Base";
+export type SupportedSwapChain = "ArcMainnet" | "BaseMainnet";
 
 export interface SwapChainConfig {
   id: number;
   name: string;
-  chainKey: string; // for API routes ("Base" | "Arc_Mainnet" | "Base_Mainnet")
+  chainKey: string; // for API routes ("Arc_Mainnet" | "Base_Mainnet")
   rpcUrls: string[];
   blockExplorerUrl: string;
   routerAddress: `0x${string}`;
@@ -65,33 +65,5 @@ export const SWAP_CHAINS: Record<SupportedSwapChain, SwapChainConfig> = {
         symbol: "EURC",
       },
     },
-  },
-  Base: {
-    id: 84532,
-    name: "Base Sepolia",
-    chainKey: "Base",
-    rpcUrls: ["https://sepolia.base.org", "https://base-sepolia-rpc.publicnode.com"],
-    blockExplorerUrl: "https://sepolia.basescan.org",
-    routerAddress: "0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4", // SwapRouter02
-    quoterAddress: "0xC5290058841028F1614F3A6F0F5816cAd0df5E27", // QuoterV2
-    poolAddress: "0x43047A302cD99DDb32E32B2886B40935b60aD2C1", // USDC/EURC 0.05%
-    feeTier: 500, // 0.05% Uniswap v3 pool
-    tokens: {
-      ETH: {
-        address: "0x4200000000000000000000000000000000000006",
-        decimals: 18,
-        symbol: "ETH",
-      },
-      USDC: {
-        address: "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
-        decimals: 6,
-        symbol: "USDC",
-      },
-      EURC: {
-        address: "0x808456652fdb597867f38412077A9182bf77359F",
-        decimals: 6,
-        symbol: "EURC",
-      },
-    },
-  },
+  }
 };
