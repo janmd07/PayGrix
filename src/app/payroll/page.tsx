@@ -954,24 +954,20 @@ export default function PayrollPage() {
         return emptyFail("Batch contains an invalid recipient address or non-positive salary amount.");
       }
 
-      if (chainId !== ARC_MAINNET_PAYROLL_CHAIN_ID) {
-        return emptyFail("Please switch your wallet network to Arc Mainnet (Chain ID 5042).");
-      }
-
-      // Double-check live EIP-1193 provider chainId to prevent stale-state Testnet execution
+      // Automatically request Arc Mainnet before preflight/approval/payout.
+      // The wallet still requires the user's explicit approval for the network switch.
       try {
         const provider = (await connector?.getProvider?.()) as MinimalEIP1193Provider | undefined;
-        if (provider && typeof provider.request === "function") {
-          const providerHex = await provider.request({ method: "eth_chainId" });
-          const providerChainId = parseChainId(providerHex);
-          if (providerChainId !== ARC_MAINNET_PAYROLL_CHAIN_ID) {
-            return emptyFail(
-              `Wallet provider is on chain ID ${providerChainId ?? "unknown"}. Switch to Arc Mainnet (5042) before executing.`
-            );
-          }
+        if (!provider || typeof provider.request !== "function") {
+          return emptyFail("Wallet provider is unavailable. Please reconnect your wallet.");
         }
-      } catch {
-        return emptyFail("Could not verify active wallet network via provider.");
+        const networkResult = await ensureArcMainnetNetwork(provider);
+        if (!networkResult.success) {
+          return emptyFail(networkResult.error || "Could not switch wallet to Arc Mainnet (5042).");
+        }
+      } catch (networkErr: unknown) {
+        const message = networkErr instanceof Error ? networkErr.message : "Could not verify Arc Mainnet wallet network.";
+        return emptyFail(message);
       }
 
       if (activeUsdcAddress.toLowerCase() !== "0x3600000000000000000000000000000000000000") {
