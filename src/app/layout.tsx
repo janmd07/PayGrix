@@ -6,7 +6,7 @@ import { Analytics } from "@vercel/analytics/react";
 
 export const metadata: Metadata = {
   title: "PayGrix",
-  description: "Stablecoin payroll for crypto-native teams on Arc Testnet.",
+  description: "Stablecoin payment infrastructure for crypto-native teams on Arc Mainnet.",
   other: {
     "base:app_id": "69f363cdbc8c9889b5bf9346",
   },
