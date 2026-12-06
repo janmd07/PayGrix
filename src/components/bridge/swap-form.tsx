@@ -85,7 +85,7 @@ const NETWORK_OPTIONS: { id: SupportedSwapChain; label: string; dotClass: string
 
 function SwapChainLogo({ chain }: { chain: SupportedSwapChain }) {
   const [hasFailed, setHasFailed] = useState(false);
-  const logoUrl = chain === "Base" || chain === "BaseMainnet" ? "/chains/base.png" : "/chains/arc.png";
+  const logoUrl = chain === "BaseMainnet" ? "/chains/base.png" : "/chains/arc.png";
   const alt =
     chain === "ArcMainnet"
       ? "Arc Mainnet"
