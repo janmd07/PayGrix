@@ -71,7 +71,7 @@ export function SwapBalanceCard({
                 <span className="text-[10px] font-semibold text-amber-500">cirBTC</span>
               </div>
             </div>
-          )}}
+          )}
 
           <div className={cn("space-y-1 border-t sm:border-t-0 sm:border-l border-white/5 pt-3 sm:pt-0 sm:pl-4", isBaseMainnet && "sm:border-l-0 sm:pl-0")}>
             <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">USDC Balance</span>
