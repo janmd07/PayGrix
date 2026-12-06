@@ -1269,7 +1269,7 @@ function PayPageContent() {
                       ) : (
                         <Button
                           onClick={startCamera}
-                          disabled={!isConnected || !isArcTestnet}
+                          disabled={!isConnected || !isArcMainnet}
                           className="w-full h-10 bg-[#6d5dfc]/15 hover:bg-[#6d5dfc]/25 border border-[#6d5dfc]/40 hover:border-[#6d5dfc]/70 text-white font-bold rounded-xl"
                         >
                           Start Camera Scanning
