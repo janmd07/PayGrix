@@ -54,7 +54,6 @@ import {
 import {
   ensureArcMainnetNetwork,
   MinimalEIP1193Provider,
-  parseChainId,
 } from "@/lib/arc-mainnet-network";
 import { arcMainnetPublicClient } from "@/lib/arc-mainnet-client";
 import { cn } from "@/lib/utils";
