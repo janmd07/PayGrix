@@ -12,7 +12,6 @@ import { StatisticsSection } from "@/components/profile/statistics-section";
 import { WalletStatsCard } from "@/components/profile/wallet-stats-card";
 import { Timeline } from "@/components/profile/timeline";
 import { HealthCard } from "@/components/profile/health-card";
-import { NetworkActivityCard } from "@/components/profile/network-activity-card";
 import { ShareProfileCard } from "@/components/profile/share-profile-card";
 
 export default function ProfilePage() {
@@ -124,7 +123,6 @@ export default function ProfilePage() {
           <div className="lg:col-span-2 space-y-6">
             <ReputationCard stats={stats} />
             <HealthCard />
-            <NetworkActivityCard />
           </div>
         </div>
       </div>
