@@ -8,7 +8,6 @@ import {
   ArrowUpDown,
   QrCode,
   User,
-  Coins,
   HandCoins,
 } from "lucide-react";
 
@@ -47,11 +46,6 @@ export const navItems = [
     title: "Bridge",
     href: "/bridge",
     icon: ArrowLeftRight,
-  },
-  {
-    title: "Pool",
-    href: "/pool",
-    icon: Coins,
   },
   {
     title: "Lending",
