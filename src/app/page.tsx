@@ -1427,6 +1427,16 @@ export default function LandingPage() {
                   </a>
                 </li>
                 <li>
+                  <Link href="/terms" className="text-slate-400 hover:text-[#4f8cff] transition-colors">
+                    Terms of Service
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/privacy" className="text-slate-400 hover:text-[#4f8cff] transition-colors">
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
                   <Link href="/settings" className="text-slate-400 hover:text-[#4f8cff] transition-colors">
                     Settings
                   </Link>
