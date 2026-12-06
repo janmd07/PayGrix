@@ -26,7 +26,7 @@ const pillars = [
   {
     title: "Arc-only rails",
     description:
-      "Network configuration pinned to Arc Testnet from day one — no cross-chain confusion, no wrong-chain risk.",
+      "Production payment rails on Arc Mainnet, with supported USDC bridging to Base Mainnet.",
     icon: Shield,
     iconColor: "text-blue-400",
     glowRgb: "37, 99, 255",
@@ -35,7 +35,7 @@ const pillars = [
   {
     title: "Contributor payroll",
     description:
-      "Organize payout recipients and payroll cycles before execution is added. Clean structure, zero chaos.",
+      "Manage contributor rosters, schedule payroll cycles, review batches, and execute USDC payouts on Arc Mainnet.",
     icon: WalletCards,
     iconColor: "text-violet-400",
     glowRgb: "109, 93, 252",
@@ -1240,8 +1240,8 @@ export default function LandingPage() {
             <p
               className="mx-auto max-w-lg text-lg leading-relaxed text-slate-400"
             >
-              Purpose-built for Arc Testnet — structured, auditable,
-              and chain-native from the ground up.
+              Built for Arc Mainnet — structured, auditable,
+              and designed for stablecoin operations.
             </p>
           </div>
 
@@ -1318,7 +1318,7 @@ export default function LandingPage() {
                 <span className="text-lg font-bold tracking-tight text-white">PayGrix</span>
               </div>
               <p className="text-sm leading-relaxed text-slate-400 max-w-sm">
-                Stablecoin payroll infrastructure for crypto-native teams. Structured cycles, treasury clarity, and on-chain payment readiness on Arc Testnet.
+                Stablecoin payment infrastructure for crypto-native teams. Pay and Payroll on Arc Mainnet, with Swap and Bridge across supported mainnet networks.
               </p>
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 <a
@@ -1406,7 +1406,7 @@ export default function LandingPage() {
                 </li>
                 <li>
                   <a
-                    href="https://testnet.arcscan.app"
+                    href="https://explorer.arc.io"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-slate-400 hover:text-[#4f8cff] transition-colors"
