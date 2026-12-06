@@ -39,6 +39,7 @@ import { Button } from "@/components/ui/button";
 import { useArcWallet } from "@/components/wallet/use-arc-wallet";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { QRCodeCanvas } from "qrcode.react";
+import { ensureWalletNetwork, MinimalEIP1193Provider } from "@/lib/network-switch";
 
 // Arc Mainnet USDC configuration
 const USDC_ADDRESS = "0x3600000000000000000000000000000000000000" as Address;
@@ -78,7 +79,7 @@ function PayPageContent() {
   const [activeTab, setActiveTab] = useState<"send" | "receive" | "scan" | "history">("send");
 
   // Wallet state
-  const { isConnected, address } = useAccount();
+  const { isConnected, address, connector } = useAccount();
   const { isArcMainnet, chainId, switchToArcMainnetAsync, switchChainAsync } = useArcWallet();
   const publicClient = usePublicClient({ chainId: CHAIN_ID });
 
@@ -616,18 +617,25 @@ function PayPageContent() {
   };
 
   // Send validation click
-  const handleReviewClick = () => {
+  const handleReviewClick = async () => {
     setFormError(null);
     try {
       if (!isConnected) {
         throw new Error("Please connect your wallet first.");
       }
       if (!isArcMainnet) {
-        throw new Error(
-          chainId === 84532
-            ? "PayGrix Pay runs on Arc Mainnet. Please switch to Arc Mainnet to send payments."
-            : "Please switch your wallet to Arc Mainnet."
-        );
+        const provider = (await connector?.getProvider?.()) as MinimalEIP1193Provider | undefined;
+        if (!provider) {
+          throw new Error("Wallet provider is unavailable. Please reconnect your wallet.");
+        }
+        const networkResult = await ensureWalletNetwork({
+          provider,
+          targetChainId: CHAIN_ID,
+          switchChainAsync,
+        });
+        if (!networkResult.success) {
+          throw new Error(networkResult.error || "Could not switch to Arc Mainnet.");
+        }
       }
       if (!recipient || !isAddress(recipient)) {
         throw new Error("Please enter a valid EVM recipient address.");
@@ -908,29 +916,6 @@ function PayPageContent() {
                   <p className="font-semibold text-white">Wallet Connection Required</p>
                   <p className="text-xs text-slate-500 max-w-sm">
                     Connect your EVM wallet to generate QR codes, scan requests, and send real USDC.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Network check banner */}
-            {isConnected && !isArcMainnet && activeTab !== "history" && (
-              <div className="mb-6 p-4 border border-amber-500/25 bg-amber-500/5 rounded-xl flex gap-3 text-amber-200 text-sm">
-                <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
-                <div>
-                  <p className="font-semibold text-amber-300">
-                    {chainId === 84532 || chainId === 8453 || chainId === 5042002
-                      ? "Arc Mainnet Required for Pay"
-                      : "Unsupported Network"}
-                  </p>
-                  <p className="text-xs text-amber-400/80 mt-0.5">
-                    {chainId === 5042002
-                      ? "Wallet connected to Arc Testnet. PayGrix Pay runs on Arc Mainnet (Chain ID: 5042). Please switch to Arc Mainnet to proceed."
-                      : chainId === 8453
-                      ? "Wallet connected to Base Mainnet. PayGrix Pay runs exclusively on Arc Mainnet (Chain ID: 5042). Please switch to Arc Mainnet to proceed."
-                      : chainId === 84532
-                      ? "Wallet connected to Base Sepolia. PayGrix Pay runs exclusively on Arc Mainnet (Chain ID: 5042). Please switch to Arc Mainnet to proceed."
-                      : "PayGrix Pay runs exclusively on Arc Mainnet (Chain ID: 5042). Switch your wallet to proceed."}
                   </p>
                 </div>
               </div>
