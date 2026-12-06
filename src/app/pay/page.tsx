@@ -40,10 +40,10 @@ import { useArcWallet } from "@/components/wallet/use-arc-wallet";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { QRCodeCanvas } from "qrcode.react";
 
-// Hardcoded Arc Testnet USDC configuration
+// Arc Mainnet USDC configuration
 const USDC_ADDRESS = "0x3600000000000000000000000000000000000000" as Address;
-const CHAIN_ID = 5042002;
-const EXPLORER_URL = "https://testnet.arcscan.app";
+const CHAIN_ID = 5042;
+const EXPLORER_URL = "https://explorer.arc.io";
 
 type PaymentRecord = {
   id?: string;
@@ -79,12 +79,13 @@ function PayPageContent() {
 
   // Wallet state
   const { isConnected, address } = useAccount();
-  const { isArcTestnet, chainId, switchToArcTestnetAsync, switchChainAsync } = useArcWallet();
+  const { isArcMainnet, chainId, switchToArcMainnetAsync, switchChainAsync } = useArcWallet();
   const publicClient = usePublicClient({ chainId: CHAIN_ID });
 
   // Balance state
   const { data: usdcBalanceRaw, refetch: refetchBalance, isLoading: isBalanceLoading } = useReadContract({
     address: USDC_ADDRESS,
+    chainId: CHAIN_ID,
     abi: erc20Abi,
     functionName: "balanceOf",
     args: address ? [address] : undefined,
@@ -343,7 +344,7 @@ function PayPageContent() {
       appVersion: "1.0.0",
       requestId: reqId,
       network: {
-        name: "Arc Testnet",
+        name: "Arc Mainnet",
         chainId: CHAIN_ID
       },
       token: {
@@ -621,11 +622,11 @@ function PayPageContent() {
       if (!isConnected) {
         throw new Error("Please connect your wallet first.");
       }
-      if (!isArcTestnet) {
+      if (!isArcMainnet) {
         throw new Error(
           chainId === 84532
-            ? "The QR payment module is currently deployed on Arc Testnet. Please switch to Arc Testnet to send payments."
-            : "Please switch your wallet to Arc Testnet network."
+            ? "PayGrix Pay runs on Arc Mainnet. Please switch to Arc Mainnet to send payments."
+            : "Please switch your wallet to Arc Mainnet."
         );
       }
       if (!recipient || !isAddress(recipient)) {
@@ -673,19 +674,19 @@ function PayPageContent() {
   const handleExecutePayment = async () => {
     if (!recipient || !amount || !address) return;
 
-    // Verify connected wallet is on Arc Testnet (chainId 5042002) before transaction execution
+    // Verify connected wallet is on Arc Mainnet (chainId 5042) before transaction execution
     if (chainId !== CHAIN_ID) {
       try {
-        if (switchToArcTestnetAsync) {
-          await switchToArcTestnetAsync();
+        if (switchToArcMainnetAsync) {
+          await switchToArcMainnetAsync();
         } else if (switchChainAsync) {
           await switchChainAsync({ chainId: CHAIN_ID });
         } else {
           throw new Error("Chain switching is not supported by your wallet.");
         }
       } catch (switchErr: unknown) {
-        console.warn("Chain switch to Arc Testnet failed or was rejected:", switchErr);
-        setTxError("Please switch your wallet network to Arc Testnet to submit this payment.");
+        console.warn("Chain switch to Arc Mainnet failed or was rejected:", switchErr);
+        setTxError("Please switch your wallet network to Arc Mainnet to submit this payment.");
         setTxStatus("idle");
         return;
       }
@@ -772,7 +773,7 @@ function PayPageContent() {
       token_symbol: "USDC",
       token_address: USDC_ADDRESS,
       chain_id: CHAIN_ID,
-      network: "Arc Testnet",
+      network: "Arc Mainnet",
       tx_hash: hash,
       note: noteStr || null,
       source_type: source,
@@ -844,7 +845,7 @@ function PayPageContent() {
               Pay
             </h1>
             <p className="text-sm text-slate-400">
-              P2P USDC transfers with QR code scanner and payment requests on Arc Testnet.
+              P2P USDC transfers with QR code scanner and payment requests on Arc Mainnet.
             </p>
           </div>
 
@@ -852,7 +853,7 @@ function PayPageContent() {
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="border-[#4f8cff]/20 bg-[#2563ff]/5 text-[#60a5fa] px-3 py-1 text-xs font-semibold flex items-center gap-1.5 shadow-[0_0_15px_rgba(79,140,255,0.1)]">
               <Sparkles className="h-3 w-3 text-[#4f8cff]" />
-              Arc Testnet
+              Arc Mainnet
             </Badge>
           </div>
         </div>
@@ -913,23 +914,23 @@ function PayPageContent() {
             )}
 
             {/* Network check banner */}
-            {isConnected && !isArcTestnet && activeTab !== "history" && (
+            {isConnected && !isArcMainnet && activeTab !== "history" && (
               <div className="mb-6 p-4 border border-amber-500/25 bg-amber-500/5 rounded-xl flex gap-3 text-amber-200 text-sm">
                 <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
                 <div>
                   <p className="font-semibold text-amber-300">
-                    {chainId === 84532 || chainId === 8453 || chainId === 5042
-                      ? "Arc Testnet Required for QR Module"
+                    {chainId === 84532 || chainId === 8453 || chainId === 5042002
+                      ? "Arc Mainnet Required for Pay"
                       : "Unsupported Network"}
                   </p>
                   <p className="text-xs text-amber-400/80 mt-0.5">
-                    {chainId === 5042
-                      ? "Wallet connected to Arc Mainnet. The QR payment module is currently deployed on Arc Testnet (Chain ID: 5042002). Please switch to Arc Testnet to proceed."
+                    {chainId === 5042002
+                      ? "Wallet connected to Arc Testnet. PayGrix Pay runs on Arc Mainnet (Chain ID: 5042). Please switch to Arc Mainnet to proceed."
                       : chainId === 8453
-                      ? "Wallet connected to Base Mainnet. The QR payment module is currently deployed on Arc Testnet (Chain ID: 5042002). Please switch to Arc Testnet to proceed."
+                      ? "Wallet connected to Base Mainnet. PayGrix Pay runs exclusively on Arc Mainnet (Chain ID: 5042). Please switch to Arc Mainnet to proceed."
                       : chainId === 84532
-                      ? "PayGrix supports Base Sepolia, but the QR payment module is currently deployed on Arc Testnet (Chain ID: 5042002). Please switch to Arc Testnet to proceed."
-                      : "PayGrix QR module runs exclusively on **Arc Testnet (Chain ID: 5042002)**. Switch your wallet to proceed."}
+                      ? "Wallet connected to Base Sepolia. PayGrix Pay runs exclusively on Arc Mainnet (Chain ID: 5042). Please switch to Arc Mainnet to proceed."
+                      : "PayGrix Pay runs exclusively on Arc Mainnet (Chain ID: 5042). Switch your wallet to proceed."}
                   </p>
                 </div>
               </div>
@@ -1053,7 +1054,7 @@ function PayPageContent() {
                 <div className="pt-2">
                   <Button
                     onClick={handleReviewClick}
-                    disabled={!isConnected || !isArcTestnet}
+                    disabled={!isConnected || !isArcMainnet}
                     className="w-full h-11 bg-gradient-to-r from-[#4f8cff] to-[#6d5dfc] hover:from-[#2563ff] hover:to-[#4f46e5] text-white font-bold rounded-xl shadow-lg hover:shadow-[0_0_20px_rgba(109,93,252,0.4)] disabled:opacity-50 transition-all duration-300"
                   >
                     Review Payment Details
@@ -1473,7 +1474,7 @@ function PayPageContent() {
                               <p className={`text-sm font-bold ${isSender ? "text-slate-200" : "text-green-400"}`}>
                                 {isSender ? "-" : "+"}{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 })} USDC
                               </p>
-                              <p className="text-[10px] text-slate-500">Arc Testnet</p>
+                              <p className="text-[10px] text-slate-500">{item.network || "Arc Mainnet"}</p>
                             </div>
 
                             {/* Explorer Link & Copy */}
@@ -1578,7 +1579,7 @@ function PayPageContent() {
 
               <div className="flex justify-between border-b border-slate-900 pb-2">
                 <span className="text-slate-500">Network / Gas Fee</span>
-                <span className="font-semibold text-slate-300">Arc Testnet / Normal Flow Gas</span>
+                <span className="font-semibold text-slate-300">Arc Mainnet / Normal Flow Gas</span>
               </div>
 
               <div className="flex justify-between border-b border-slate-900 pb-2">
