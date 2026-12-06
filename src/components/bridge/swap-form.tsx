@@ -81,7 +81,6 @@ import { SupportedSwapChain, SWAP_CHAINS } from "@/config/swap-config";
 const NETWORK_OPTIONS: { id: SupportedSwapChain; label: string; dotClass: string }[] = [
   { id: "ArcMainnet", label: "Arc Mainnet", dotClass: "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]" },
   { id: "BaseMainnet", label: "Base Mainnet", dotClass: "bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]" },
-  { id: "Base", label: "Base Sepolia", dotClass: "bg-slate-400 shadow-[0_0_8px_rgba(148,163,184,0.4)]" },
 ];
 
 function SwapChainLogo({ chain }: { chain: SupportedSwapChain }) {
@@ -92,7 +91,7 @@ function SwapChainLogo({ chain }: { chain: SupportedSwapChain }) {
       ? "Arc Mainnet"
       : chain === "BaseMainnet"
       ? "Base Mainnet"
-      : "Base Sepolia";
+      : "Base Mainnet";
 
   if (hasFailed) {
     return (
@@ -161,11 +160,6 @@ export function SwapForm({
     } else {
       setInternalNetwork(net);
     }
-    // If switching to Base and token is cirBTC, reset tokens to USDC -> EURC
-    if (net === "Base") {
-      if (tokenIn === "cirBTC") setTokenIn("USDC");
-      if (tokenOut === "cirBTC") setTokenOut("EURC");
-    }
     // If switching to ArcMainnet or BaseMainnet, ensure tokens are USDC and EURC
     if (net === "ArcMainnet" || net === "BaseMainnet") {
       if (tokenIn !== "USDC" && tokenIn !== "EURC") setTokenIn("USDC");
@@ -213,8 +207,7 @@ export function SwapForm({
   const [approvalError, setApprovalError] = useState<string | null>(null);
   const [isSwitchingNetwork, setIsSwitchingNetwork] = useState(false);
 
-  const isEthOnBase = currentNetwork === "Base" && (tokenIn === "ETH" || tokenOut === "ETH");
-  const { marketPrice: ethMarketPrice, source: ethPriceSource } = useEthMarketPrice(isEthOnBase);
+  const { marketPrice: ethMarketPrice, source: ethPriceSource } = useEthMarketPrice(false);
 
   const isCompletedRef = useRef(false);
   const prevTokensRef = useRef({ tokenIn, tokenOut, currentNetwork });
@@ -448,10 +441,7 @@ export function SwapForm({
 
   const isSelectDisabled = isSwapDisabled || status === "swapping" || status === "waiting-wallet";
 
-  const availableOptions: ("USDC" | "EURC" | "cirBTC" | "ETH")[] =
-    currentNetwork === "Base"
-      ? ["ETH", "USDC", "EURC"]
-      : ["USDC", "EURC"];
+  const availableOptions: ("USDC" | "EURC" | "cirBTC" | "ETH")[] = ["USDC", "EURC"];
 
   const renderTokenSelector = (
     value: "USDC" | "EURC" | "cirBTC" | "ETH",
@@ -556,9 +546,7 @@ export function SwapForm({
                 Swap
               </CardTitle>
               <CardDescription className="text-xs text-slate-400">
-                {currentNetwork === "Base"
-                  ? "Swap ETH, USDC, and EURC same-chain on Base Sepolia with on-chain Uniswap v3."
-                  : currentNetwork === "BaseMainnet"
+                {currentNetwork === "BaseMainnet"
                   ? "Live quotes and execution for USDC & EURC on Base Mainnet via Uniswap v3."
                   : "Live quotes and execution for USDC & EURC on Arc Mainnet via Uniswap V4."}
               </CardDescription>
@@ -1052,8 +1040,6 @@ export function SwapForm({
                       href={
                         currentNetwork === "BaseMainnet"
                           ? `https://basescan.org/tx/${txHash}`
-                          : currentNetwork === "Base"
-                          ? `https://sepolia.basescan.org/tx/${txHash}`
                           : `https://explorer.arc.io/tx/${txHash}`
                       }
                       target="_blank"
