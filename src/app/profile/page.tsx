@@ -8,7 +8,6 @@ import { AppShell } from "@/components/layout/app-shell";
 import { ProfileHeader } from "@/components/profile/profile-header";
 import { WalletCard } from "@/components/profile/wallet-card";
 import { ReputationCard } from "@/components/profile/reputation-card";
-import { PortfolioCard } from "@/components/profile/portfolio-card";
 import { StatisticsSection } from "@/components/profile/statistics-section";
 import { WalletStatsCard } from "@/components/profile/wallet-stats-card";
 import { Timeline } from "@/components/profile/timeline";
@@ -115,7 +114,6 @@ export default function ProfilePage() {
           {/* Left Column (Main): 3/5 width on desktop */}
           <div className="lg:col-span-3 space-y-6">
             <WalletCard />
-            <PortfolioCard />
             <StatisticsSection />
             <WalletStatsCard />
             <Timeline />
