@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useArcWallet } from "@/components/wallet/use-arc-wallet";
 import { useSwap, SwapToken } from "@/hooks/use-swap";
-import { useEthMarketPrice } from "@/hooks/use-eth-market-price";
 import { ensureWalletNetwork, MinimalEIP1193Provider, parseChainId } from "@/lib/network-switch";
 import { parseUnits } from "viem";
 import { fetchArcMainnetTokenBalanceDeduped, clearArcMainnetBalanceCache } from "@/lib/arc-mainnet-client";
@@ -206,8 +205,6 @@ export function SwapForm({
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [approvalError, setApprovalError] = useState<string | null>(null);
   const [isSwitchingNetwork, setIsSwitchingNetwork] = useState(false);
-
-  const { marketPrice: ethMarketPrice, source: ethPriceSource } = useEthMarketPrice(false);
 
   const isCompletedRef = useRef(false);
   const prevTokensRef = useRef({ tokenIn, tokenOut, currentNetwork });
@@ -743,17 +740,6 @@ export function SwapForm({
                 <span className="font-semibold text-white">{SWAP_CHAINS[currentNetwork].name}</span>
               </div>
 
-              {isEthOnBase && ethMarketPrice !== null && (
-                <div className="flex justify-between items-center text-xs pt-1 border-t border-white/5">
-                  <span className="text-slate-400 flex items-center gap-1">
-                    <span>Live ETH Market Ref</span>
-                    <span className="text-[9px] text-slate-500 font-mono">({ethPriceSource === "binance" ? "Binance" : ethPriceSource === "coinbase" ? "Coinbase" : "Market Data"})</span>
-                  </span>
-                  <span className="font-mono text-xs font-semibold text-slate-200">
-                    ~${ethMarketPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
-                </div>
-              )}
             </div>
 
             {/* Over-balance Warning */}
@@ -776,7 +762,7 @@ export function SwapForm({
                 </div>
 
                 <div className="space-y-1.5 pt-1">
-                  {rate && !isEthOnBase && (
+                  {rate && (
                     <div className="flex justify-between items-center">
                       <span className="text-slate-400">Rate</span>
                       <span className="text-white font-mono font-medium">1 {tokenIn} ≈ {rate} {tokenOut}</span>
