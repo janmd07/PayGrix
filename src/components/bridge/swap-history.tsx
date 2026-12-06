@@ -47,7 +47,7 @@ export function SwapHistory({ swaps, isConnected = false }: SwapHistoryProps) {
             </div>
             <h4 className="text-sm font-semibold text-white">No swap transactions yet</h4>
             <p className="mt-1 text-xs text-slate-400 max-w-xs leading-5">
-              Your swap transactions will appear here once executed on Arc Testnet or Base.
+              Your swap transactions will appear here once executed on Arc Mainnet or Base Mainnet.
             </p>
           </div>
         ) : (
@@ -63,10 +63,10 @@ export function SwapHistory({ swaps, isConnected = false }: SwapHistoryProps) {
 
               {/* Rows */}
               {swaps.map((tx) => {
-                const isBaseTx = tx.network === "Base";
+                const isBaseMainnetTx = tx.network === "BaseMainnet";
                 const isArcMainnetTx = tx.network === "ArcMainnet";
-                const explorerUrl = isBaseTx
-                  ? `https://sepolia.basescan.org/tx/${tx.txHash}`
+                const explorerUrl = isBaseMainnetTx
+                  ? `https://basescan.org/tx/${tx.txHash}`
                   : isArcMainnetTx
                   ? `https://explorer.arc.io/tx/${tx.txHash}`
                   : `https://testnet.arcscan.app/tx/${tx.txHash}`;
@@ -79,13 +79,13 @@ export function SwapHistory({ swaps, isConnected = false }: SwapHistoryProps) {
                     <div>
                       <span className={cn(
                         "text-[10px] font-semibold px-2 py-0.5 rounded-full border",
-                        isBaseTx
+                        isBaseMainnetTx
                           ? "bg-blue-500/10 text-blue-400 border-blue-500/20"
                           : isArcMainnetTx
                           ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                           : "bg-purple-500/10 text-purple-400 border-purple-500/20"
                       )}>
-                        {isBaseTx ? "Base Sepolia" : isArcMainnetTx ? "Arc Mainnet" : "Arc Testnet"}
+                        {isBaseMainnetTx ? "Base Mainnet" : isArcMainnetTx ? "Arc Mainnet" : "Arc Testnet"}
                       </span>
                     </div>
 
