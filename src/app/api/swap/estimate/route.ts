@@ -1,17 +1,8 @@
 import { NextResponse } from "next/server";
-import { parseAbi, encodePacked } from "viem";
+import { parseAbi } from "viem";
 import { SWAP_CHAINS } from "@/config/swap-config";
-import { basePublicClient, baseMainnetPublicClient } from "@/lib/base-client";
+import { baseMainnetPublicClient } from "@/lib/base-client";
 import { getArcMainnetV4Quote } from "@/lib/arc-mainnet-quote";
-
-// Base Sepolia Configuration
-const BASE_WETH_ADDRESS = "0x4200000000000000000000000000000000000006".toLowerCase();
-const BASE_USDC_ADDRESS = SWAP_CHAINS.Base.tokens.USDC.address.toLowerCase();
-const BASE_EURC_ADDRESS = SWAP_CHAINS.Base.tokens.EURC.address.toLowerCase();
-const BASE_CHAIN = "Base";
-const BASE_QUOTER_ADDRESS = SWAP_CHAINS.Base.quoterAddress!;
-const BASE_POOL_FEE = SWAP_CHAINS.Base.feeTier || 500;
-const BASE_ETH_USDC_FEE = 3000;
 
 // Base Mainnet Configuration
 const BASE_MAINNET_USDC_ADDRESS = SWAP_CHAINS.BaseMainnet.tokens.USDC.address.toLowerCase();
@@ -65,112 +56,7 @@ export async function GET(request: Request) {
     );
   }
 
-  // ROUTE 1: BASE SEPOLIA (Uniswap v3 QuoterV2)
-  if (tokenInChain === BASE_CHAIN && tokenOutChain === BASE_CHAIN) {
-    const isUsdcEurc =
-      (tokenInLower === BASE_USDC_ADDRESS && tokenOutLower === BASE_EURC_ADDRESS) ||
-      (tokenInLower === BASE_EURC_ADDRESS && tokenOutLower === BASE_USDC_ADDRESS);
-
-    const isWethUsdc =
-      (tokenInLower === BASE_WETH_ADDRESS && tokenOutLower === BASE_USDC_ADDRESS) ||
-      (tokenInLower === BASE_USDC_ADDRESS && tokenOutLower === BASE_WETH_ADDRESS);
-
-    const isWethEurc =
-      (tokenInLower === BASE_WETH_ADDRESS && tokenOutLower === BASE_EURC_ADDRESS) ||
-      (tokenInLower === BASE_EURC_ADDRESS && tokenOutLower === BASE_WETH_ADDRESS);
-
-    if (!isUsdcEurc && !isWethUsdc && !isWethEurc) {
-      return NextResponse.json(
-        { error: "Unsupported token pair on Base. Supported tokens are ETH, USDC, EURC." },
-        { status: 400 }
-      );
-    }
-
-    try {
-      const rawAmountIn = BigInt(amount);
-      let estOut: bigint;
-
-      if (isUsdcEurc) {
-        const res = await basePublicClient.simulateContract({
-          address: BASE_QUOTER_ADDRESS,
-          abi: baseQuoterAbi,
-          functionName: "quoteExactInputSingle",
-          args: [
-            {
-              tokenIn: tokenInAddress as `0x${string}`,
-              tokenOut: tokenOutAddress as `0x${string}`,
-              amountIn: rawAmountIn,
-              fee: BASE_POOL_FEE,
-              sqrtPriceLimitX96: BigInt(0),
-            },
-          ],
-        });
-        estOut = res.result[0];
-      } else if (isWethUsdc) {
-        const res = await basePublicClient.simulateContract({
-          address: BASE_QUOTER_ADDRESS,
-          abi: baseQuoterAbi,
-          functionName: "quoteExactInputSingle",
-          args: [
-            {
-              tokenIn: tokenInAddress as `0x${string}`,
-              tokenOut: tokenOutAddress as `0x${string}`,
-              amountIn: rawAmountIn,
-              fee: BASE_ETH_USDC_FEE,
-              sqrtPriceLimitX96: BigInt(0),
-            },
-          ],
-        });
-        estOut = res.result[0];
-      } else {
-        // Multi-hop: WETH <-> EURC through USDC
-        const path =
-          tokenInLower === BASE_WETH_ADDRESS
-            ? encodePacked(
-                ["address", "uint24", "address", "uint24", "address"],
-                [tokenInAddress as `0x${string}`, BASE_ETH_USDC_FEE, SWAP_CHAINS.Base.tokens.USDC.address, BASE_POOL_FEE, tokenOutAddress as `0x${string}`]
-              )
-            : encodePacked(
-                ["address", "uint24", "address", "uint24", "address"],
-                [tokenInAddress as `0x${string}`, BASE_POOL_FEE, SWAP_CHAINS.Base.tokens.USDC.address, BASE_ETH_USDC_FEE, tokenOutAddress as `0x${string}`]
-              );
-
-        const res = await basePublicClient.simulateContract({
-          address: BASE_QUOTER_ADDRESS,
-          abi: baseQuoterAbi,
-          functionName: "quoteExactInput",
-          args: [path, rawAmountIn],
-        });
-        estOut = res.result[0];
-      }
-
-      const slipBps = BigInt(slippageBps);
-      const minOut = (estOut * (BigInt(10000) - slipBps)) / BigInt(10000);
-
-      return NextResponse.json({
-        quote: {
-          estimatedAmount: estOut.toString(),
-          minAmount: minOut.toString(),
-        },
-        fees: [
-          {
-            token: tokenInLower === BASE_WETH_ADDRESS ? "ETH" : "USDC",
-            amount: "0.00",
-            type: "swap",
-          },
-        ],
-      });
-    } catch (err) {
-      console.error("Error fetching on-chain DEX quote from Uniswap v3 QuoterV2 on Base:", err);
-      return NextResponse.json(
-        { error: "No route or insufficient liquidity for selected pair and amount on Base." },
-        { status: 404 }
-      );
-    }
-  }
-
-
-  // ROUTE 3: ARC MAINNET (Uniswap V4 Quoter - Read-Only Simulation)
+  // ROUTE 1: ARC MAINNET (Uniswap V4 Quoter - Read-Only Simulation)
   if (tokenInChain === "Arc_Mainnet" && tokenOutChain === "Arc_Mainnet") {
     try {
       const rawAmountIn = BigInt(amount);
@@ -209,7 +95,7 @@ export async function GET(request: Request) {
     }
   }
 
-  // ROUTE 4: BASE MAINNET (Uniswap v3 QuoterV2 - USDC <-> EURC)
+  // ROUTE 2: BASE MAINNET (Uniswap v3 QuoterV2 - USDC <-> EURC)
   if (tokenInChain === BASE_MAINNET_CHAIN && tokenOutChain === BASE_MAINNET_CHAIN) {
     const isUsdcEurc =
       (tokenInLower === BASE_MAINNET_USDC_ADDRESS && tokenOutLower === BASE_MAINNET_EURC_ADDRESS) ||
@@ -266,7 +152,7 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.json(
-    { error: "Unsupported chain. Supported chains are Arc_Mainnet, Base_Mainnet, and Base." },
+    { error: "Unsupported chain. Supported chains are Arc_Mainnet and Base_Mainnet." },
     { status: 400 }
   );
 }
