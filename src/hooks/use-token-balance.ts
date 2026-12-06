@@ -3,11 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { formatUnits } from "viem";
 import { fetchArcMainnetTokenBalanceDeduped } from "@/lib/arc-mainnet-client";
-import {
-  fetchBaseTokenBalanceDeduped,
-  fetchBaseNativeBalanceDeduped,
-  fetchBaseMainnetTokenBalanceDeduped,
-} from "@/lib/base-client";
+import { fetchBaseMainnetTokenBalanceDeduped } from "@/lib/base-client";
 import { SWAP_CHAINS, SupportedSwapChain } from "@/config/swap-config";
 
 export function useTokenBalance(
@@ -25,7 +21,6 @@ export function useTokenBalance(
       return;
     }
 
-    // ETH only exists on Base Sepolia in swap
     if ((network === "ArcMainnet" || network === "BaseMainnet") && tokenSymbol === "ETH") {
       setBalance("0.00");
       setIsLoading(false);
@@ -42,11 +37,7 @@ export function useTokenBalance(
     setIsLoading(true);
     try {
       let balanceWei: bigint;
-      if (network === "Base" && tokenSymbol === "ETH") {
-        balanceWei = await fetchBaseNativeBalanceDeduped(address);
-      } else if (network === "Base") {
-        balanceWei = await fetchBaseTokenBalanceDeduped(tokenConfig.address, address);
-      } else if (network === "BaseMainnet") {
+      if (network === "BaseMainnet") {
         balanceWei = await fetchBaseMainnetTokenBalanceDeduped(tokenConfig.address, address);
       } else if (network === "ArcMainnet") {
         balanceWei = await fetchArcMainnetTokenBalanceDeduped(tokenConfig.address, address);
