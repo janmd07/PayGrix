@@ -89,7 +89,7 @@ export default function LandingPage() {
               <div className="planet-ring" />
               <div className="planet-ring planet-ring-two" />
               <div className="planet-light" />
-              <div className="planet-wordmark">PG<span>.</span></div>
+              <div className="planet-brandmark" aria-label="PayGrix logo"><Image src="/paygrid-logo.png" alt="PayGrix" fill sizes="180px" className="object-contain" priority /></div>
               <div className="planet-caption">PAYGRIX NETWORK</div>
             </div>
           </div>
