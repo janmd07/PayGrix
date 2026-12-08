@@ -1057,7 +1057,7 @@ export default function LandingPage() {
                 <span className="text-lg font-bold tracking-tight text-white">PayGrix</span>
               </div>
               <p className="text-sm leading-relaxed text-slate-400 max-w-sm">
-                Stablecoin payment infrastructure for crypto-native teams. Pay and Payroll on Arc Mainnet, with Swap and Bridge across supported mainnet networks.
+                Stablecoin payment infrastructure for crypto-native teams. Pay and Payroll on Arc Mainnet, Swap on Arc and Base Mainnets, and Bridge across supported mainnet networks.
               </p>
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 <a
