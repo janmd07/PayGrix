@@ -8,11 +8,9 @@ import {
   ArrowUpRight,
   Check,
   CircleDollarSign,
-  LockKeyhole,
   Repeat2,
   ShieldCheck,
   Users,
-  Wallet,
 } from "lucide-react";
 
 const capabilities = [
