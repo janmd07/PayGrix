@@ -37,11 +37,11 @@ export default function LandingPage() {
           </span>
           <span className="text-lg font-semibold tracking-tight">PayGrix</span>
         </Link>
-        <nav className="hidden items-center gap-9 text-sm text-white/65 md:flex" aria-label="Main navigation">
-          <Link href="#platform" className="transition hover:text-white">Platform</Link>
-          <Link href="#networks" className="transition hover:text-white">Networks</Link>
-          <Link href="/bridge" className="transition hover:text-white">Bridge</Link>
-          <Link href="/swap" className="transition hover:text-white">Swap</Link>
+        <nav className="cinema-nav hidden items-center gap-1 rounded-full border border-white/[0.09] bg-white/[0.035] p-1.5 text-[13px] text-white/60 backdrop-blur-xl md:flex" aria-label="Main navigation">
+          <Link href="#platform" className="cinema-nav-link transition hover:text-white">Platform</Link>
+          <Link href="#networks" className="cinema-nav-link transition hover:text-white">Networks</Link>
+          <Link href="/bridge" className="cinema-nav-link transition hover:text-white">Bridge</Link>
+          <Link href="/swap" className="cinema-nav-link transition hover:text-white">Swap</Link>
         </nav>
         <Link href="/dashboard" className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-5 text-sm font-medium transition hover:border-cyan-200/40 hover:bg-white/10">
           Open workspace <ArrowUpRight className="h-4 w-4" />
@@ -92,11 +92,13 @@ export default function LandingPage() {
           </div>
           <div className="scene-node scene-node-arc">
             <span className="scene-node-symbol">A</span>
-            <span><strong>ARC</strong><small>PAYMENTS · PAYROLL</small></span>
+            <span className="scene-node-copy"><strong>ARC NETWORK</strong><small>PAYMENTS &amp; PAYROLL</small></span>
+            <span className="scene-node-status"><i /> MAINNET</span>
           </div>
           <div className="scene-node scene-node-base">
             <span className="scene-node-symbol">B</span>
-            <span><strong>BASE</strong><small>SWAP · BRIDGE</small></span>
+            <span className="scene-node-copy"><strong>BASE NETWORK</strong><small>SWAPS &amp; BRIDGE</small></span>
+            <span className="scene-node-status"><i /> MAINNET</span>
           </div>
           <div className="scene-token token-one"><span>＄</span></div>
           <div className="scene-token token-two"><span>＄</span></div>
@@ -105,11 +107,12 @@ export default function LandingPage() {
           <div className="scene-packet packet-two" />
           <div className="scene-packet packet-three" />
           <div className="scene-data-card data-card-top">
-            <span className="data-dot" /> ONCHAIN SETTLEMENT <b>LIVE</b>
+            <span className="data-card-kicker">PAYGRIX / SETTLEMENT</span>
+            <span className="data-card-live"><i /> ONCHAIN ACTIVITY</span>
           </div>
           <div className="scene-data-card data-card-bottom">
-            <span className="data-label">CONNECTED ECOSYSTEM</span>
-            <div className="flex items-center gap-3"><span className="mini-network">A</span><span className="data-line" /><span className="mini-network mini-network-base">B</span></div>
+            <span className="data-label">ONE CONNECTED ECOSYSTEM</span>
+            <div className="flex items-center gap-3"><span className="mini-network">A</span><span className="data-line" /><span className="mini-network mini-network-base">B</span><span className="data-card-caption">ARC ↔ BASE</span></div>
           </div>
           <div className="scene-vignette" />
         </div>
