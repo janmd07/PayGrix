@@ -726,3 +726,65 @@ a[target="_blank"]:hover button {
 .cinema-primary { box-shadow:0 0 22px rgba(48,144,255,.35),0 0 48px rgba(144,72,255,.2),inset 0 1px 0 rgba(255,255,255,.45); }
 .cinema-primary:hover { box-shadow:0 0 28px rgba(48,174,255,.55),0 0 62px rgba(144,72,255,.32),inset 0 1px 0 rgba(255,255,255,.5); }
 @media(max-width:767px){.cinema-hero{padding-top:42px}.cinema-scene{min-height:420px;height:420px}.scene-planet{top:43%;width:min(64vw,290px)}.scene-earth-horizon{height:22%;left:-22%;right:-22%}.scene-light-ribbon{width:145%;left:-22%}.scene-node-arc{left:-3%;top:19%}.scene-node-base{right:-3%;bottom:20%}.data-card-top{right:0;top:5%}.data-card-bottom{left:0;bottom:7%}}
+
+
+/* Final reference pass: real PayGrix mark centered on a luminous Earth */
+.scene-planet { top:41%;width:min(47vw,390px); }
+.planet-core {
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 28% 23%,rgba(108,220,255,.95) 0%,rgba(46,132,201,.7) 12%,transparent 35%),
+    radial-gradient(ellipse at 68% 74%,rgba(105,70,190,.35),transparent 42%),
+    radial-gradient(circle at 38% 35%,#24628f 0%,#12345d 36%,#09152e 68%,#030817 100%);
+  border:1px solid rgba(143,221,255,.72);
+  box-shadow:0 0 0 2px rgba(79,188,255,.12),0 0 28px rgba(45,180,255,.55),0 0 75px rgba(70,121,255,.35),0 0 130px rgba(123,73,255,.17),inset -22px -18px 45px rgba(0,0,0,.65),inset 10px 8px 32px rgba(151,229,255,.25);
+}
+.planet-core:before {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  border-radius:50%;
+  opacity:.72;
+  background:
+    radial-gradient(ellipse at 24% 28%,transparent 0 13%,rgba(105,220,255,.28) 14%,transparent 17%),
+    radial-gradient(ellipse at 70% 33%,rgba(78,187,226,.35) 0 8%,transparent 9%),
+    radial-gradient(ellipse at 60% 65%,rgba(82,174,219,.3) 0 13%,transparent 14%),
+    repeating-linear-gradient(132deg,transparent 0 28px,rgba(112,209,255,.08) 29px 30px,transparent 31px 52px);
+  mix-blend-mode:screen;
+}
+.planet-core:after {
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:0;
+  border-radius:50%;
+  background:linear-gradient(118deg,rgba(255,255,255,.24),transparent 22% 56%,rgba(0,0,0,.4) 88%),radial-gradient(ellipse at 30% 18%,transparent 30%,rgba(0,0,0,.38) 100%);
+  pointer-events:none;
+}
+.planet-brandmark {
+  position:absolute;
+  z-index:5;
+  left:50%;
+  top:46%;
+  width:43%;
+  height:43%;
+  transform:translate(-50%,-50%);
+  filter:drop-shadow(0 0 15px rgba(86,198,255,.58)) drop-shadow(0 0 30px rgba(148,89,255,.32));
+}
+.planet-brandmark img { object-fit:contain; }
+.planet-caption { z-index:6;bottom:20%;font-size:7px;letter-spacing:.42em;color:rgba(211,239,255,.74);text-shadow:0 0 12px rgba(89,195,255,.45); }
+.planet-ring { z-index:4;border-color:rgba(100,214,255,.65);box-shadow:0 0 14px rgba(60,190,255,.35); }
+.planet-ring-two { border-color:rgba(181,125,255,.58);box-shadow:0 0 18px rgba(161,99,255,.25); }
+.scene-earth-horizon { height:31%;bottom:-3%;left:-22%;right:-22%; }
+.earth-atmosphere { height:42%;filter:blur(7px);box-shadow:0 -12px 55px rgba(49,178,255,.65); }
+.earth-surface { top:8%;height:220%;background:radial-gradient(ellipse at 50% 0%,#347eae 0%,#16416a 17%,#0a203b 43%,#040b19 75%); }
+.earth-city-lights { opacity:.95;filter:drop-shadow(0 0 7px rgba(255,171,92,.85)); }
+.scene-light-ribbon { filter:blur(.2px) drop-shadow(0 0 7px currentColor); }
+.ribbon-cyan { color:rgba(55,205,255,.9);border-top-width:4px; }
+.ribbon-violet { color:rgba(176,110,255,.9);border-top-width:3px; }
+.scene-node,.scene-data-card { backdrop-filter:blur(22px) saturate(145%);border-color:rgba(139,205,255,.32);background:linear-gradient(135deg,rgba(20,47,81,.82),rgba(7,13,30,.9));box-shadow:0 12px 45px rgba(0,0,0,.38),0 0 25px rgba(48,151,255,.12),inset 0 1px 0 rgba(255,255,255,.17); }
+.scene-node-symbol { box-shadow:0 0 18px rgba(65,175,255,.38); }
+.cinema-marquee { border-color:rgba(117,182,255,.2);background:linear-gradient(90deg,rgba(5,10,24,.92),rgba(15,21,45,.85),rgba(5,10,24,.92));box-shadow:0 0 28px rgba(50,144,255,.14),inset 0 1px 0 rgba(255,255,255,.09); }
+@media(max-width:767px){.scene-planet{top:43%;width:min(67vw,300px)}.planet-brandmark{width:45%;height:45%}.scene-earth-horizon{height:25%;left:-27%;right:-27%}}
