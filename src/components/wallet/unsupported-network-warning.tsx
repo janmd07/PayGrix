@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { arcTestnet } from "@/config/arc-testnet";
 import { useArcWallet } from "@/components/wallet/use-arc-wallet";
 
 export function UnsupportedNetworkWarning() {
@@ -17,7 +16,7 @@ export function UnsupportedNetworkWarning() {
     setMounted(true);
   }, []);
 
-  const { currentNetwork, isSwitching, isConnected, chainId, switchToArcTestnet } = useArcWallet();
+  const { currentNetwork, isSwitching, isConnected, chainId, switchToArcMainnet } = useArcWallet();
 
   // On transaction routes such as Swap, PayGrix automatically requests the wallet
   // to switch to the required execution network upon initiating an action.
@@ -45,7 +44,7 @@ export function UnsupportedNetworkWarning() {
             <p className="text-sm font-semibold">Unsupported network connected</p>
             <p className="mt-1 text-sm leading-6">
               Current network: {currentNetwork?.name ?? "Unknown network"}.{" "}
-              PayGrix supports Arc Mainnet, Base Mainnet, Arc Testnet, Base Sepolia, and Arbitrum Sepolia.
+              PayGrix supports Arc Mainnet and Base Mainnet for production. Please switch to a supported network to use the connected-wallet features.
             </p>
           </div>
         </div>
@@ -54,9 +53,9 @@ export function UnsupportedNetworkWarning() {
             variant="outline"
             size="sm"
             disabled={isSwitching}
-            onClick={switchToArcTestnet}
+            onClick={switchToArcMainnet}
           >
-            {isSwitching ? "Switching..." : `Switch To ${arcTestnet.name}`}
+            {isSwitching ? "Switching..." : "Switch To Arc Mainnet"}
           </Button>
         </div>
       </CardContent>
