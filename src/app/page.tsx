@@ -78,6 +78,9 @@ export default function LandingPage() {
 
         <div className="cinema-scene relative mx-auto h-[540px] w-full max-w-[760px] lg:h-[680px]" aria-label="Abstract cinematic visualization of stablecoin transfers between Arc and Base">
           <div className="scene-aura" />
+          <div className="scene-earth-horizon" aria-hidden="true"><div className="earth-atmosphere" /><div className="earth-surface" /><div className="earth-city-lights" /></div>
+          <div className="scene-light-ribbon ribbon-cyan" aria-hidden="true" />
+          <div className="scene-light-ribbon ribbon-violet" aria-hidden="true" />
           <div className="scene-orbit scene-orbit-one" />
           <div className="scene-orbit scene-orbit-two" />
           <div className="scene-orbit scene-orbit-three" />
@@ -93,12 +96,12 @@ export default function LandingPage() {
           <div className="scene-node scene-node-arc">
             <span className="scene-node-symbol">A</span>
             <span className="scene-node-copy"><strong>ARC NETWORK</strong><small>PAYMENTS &amp; PAYROLL</small></span>
-            <span className="scene-node-status"><i /> MAINNET</span>
+            <span className="scene-node-status"><i /> ARC MAINNET</span>
           </div>
           <div className="scene-node scene-node-base">
             <span className="scene-node-symbol">B</span>
             <span className="scene-node-copy"><strong>BASE NETWORK</strong><small>SWAPS &amp; BRIDGE</small></span>
-            <span className="scene-node-status"><i /> MAINNET</span>
+            <span className="scene-node-status"><i /> BASE MAINNET</span>
           </div>
           <div className="scene-token token-one"><span>＄</span></div>
           <div className="scene-token token-two"><span>＄</span></div>
@@ -107,8 +110,8 @@ export default function LandingPage() {
           <div className="scene-packet packet-two" />
           <div className="scene-packet packet-three" />
           <div className="scene-data-card data-card-top">
-            <span className="data-card-kicker">PAYGRIX / SETTLEMENT</span>
-            <span className="data-card-live"><i /> ONCHAIN ACTIVITY</span>
+            <span className="data-card-kicker">PAYGRIX NETWORK</span>
+            <span className="data-card-live"><i /> CONNECTED ECOSYSTEM</span>
           </div>
           <div className="scene-data-card data-card-bottom">
             <span className="data-label">ONE CONNECTED ECOSYSTEM</span>
