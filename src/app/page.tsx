@@ -8,8 +8,6 @@ import {
   Landmark,
   Shield,
   WalletCards,
-  TrendingUp,
-  Zap,
   Activity,
   ArrowUpRight,
 } from "lucide-react";
@@ -50,46 +48,6 @@ const pillars = [
     glowRgb: "56, 189, 248",
     accentRgb: "125, 211, 252",
   },
-];
-
-const metrics = [
-  {
-    label: "Upcoming payroll",
-    value: "$48,200",
-    delta: "+12% this cycle",
-    icon: TrendingUp,
-    rgb: "37, 99, 255",
-    iconColor: "#4f8cff",
-  },
-  {
-    label: "Treasury runway",
-    value: "7.4 mo",
-    delta: "Stable",
-    icon: Zap,
-    rgb: "109, 93, 252",
-    iconColor: "#a78bfa",
-  },
-  {
-    label: "Contributors",
-    value: "18",
-    delta: "+3 this period",
-    icon: Activity,
-    rgb: "16, 185, 129",
-    iconColor: "#34d399",
-  },
-];
-
-const bars = [
-  { label: "Core contributors", pct: 82, from: "#4f8cff", to: "#d65dfc" },
-  { label: "Protocol rewards",  pct: 64, from: "#6d5dfc", to: "#818cf8" },
-  { label: "Advisory allocation", pct: 48, from: "#38bdf8", to: "#6d5dfc" },
-];
-
-const transactions = [
-  { name: "Sarah Chen",     role: "Protocol Eng.",   amount: "$4,200", status: "Ready",   rgb: "16,185,129",  statusColor: "#34d399"  },
-  { name: "Marcus Lee",     role: "Smart Contracts", amount: "$3,800", status: "Staged",  rgb: "109,93,252",  statusColor: "#bfdbfe"  },
-  { name: "Ana Gutierrez",  role: "Research Lead",   amount: "$5,100", status: "Pending", rgb: "245,158,11",  statusColor: "#fbbf24"  },
-  { name: "James Park",     role: "Frontend Dev",    amount: "$3,600", status: "Ready",   rgb: "16,185,129",  statusColor: "#34d399"  },
 ];
 
 const particles = [
@@ -225,7 +183,6 @@ function USDCCoin({
 export default function LandingPage() {
   const logoRef = useRef<HTMLDivElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
 
   // Performant Mouse Parallax for Background, Lights & Coins
   useEffect(() => {
@@ -252,28 +209,6 @@ export default function LandingPage() {
       cancelAnimationFrame(rafId);
     };
   }, []);
-
-  // Performant 3D Tilt for Showcase Panel
-  const handlePanelMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const touchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (touchDevice || prefersReducedMotion || !panelRef.current) return;
-
-    const rect = panelRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    const maxTilt = 4;
-
-    panelRef.current.style.setProperty('--tilt-x', `${6 - y * maxTilt}deg`);
-    panelRef.current.style.setProperty('--tilt-y', `${x * maxTilt}deg`);
-  };
-
-  const handlePanelMouseLeave = () => {
-    if (!panelRef.current) return;
-    panelRef.current.style.setProperty('--tilt-x', `6deg`);
-    panelRef.current.style.setProperty('--tilt-y', `0deg`);
-  };
-
 
   // Performant logo hover-tilt (completely state-less)
   const handleLogoMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -994,202 +929,6 @@ export default function LandingPage() {
               <Button asChild variant="outline" size="lg" className="text-[16px] px-10 h-[54px] btn-secondary-cta">
                 <Link href="/settings">Review settings</Link>
               </Button>
-            </div>
-          </div>
-
-          {/* Dashboard reveal showcase card - centered, mt-2 below trust elements, max-w-[1360px] to act as a wide foundation */}
-          <div className="relative z-30 mx-auto max-w-[1360px] w-full dashboard-reveal animate-fade-up mt-2 shadow-[0_-15px_60px_-15px_rgba(0,240,255,0.18),0_-15px_60px_-15px_rgba(240,36,255,0.18)]" style={{ animationDelay: '0.6s' }}>
-            <div className="dashboard-outer showcase-panel-wrapper">
-              <div 
-                ref={panelRef}
-                onMouseMove={handlePanelMouseMove}
-                onMouseLeave={handlePanelMouseLeave}
-                className="dashboard-tilt showcase-panel"
-              >
-                {/* Shell container for border glow */}
-                <div className="glow-border-shell">
-                  <div className="dashboard-card premium-showcase-card rounded-[17px] overflow-hidden animate-shimmer-sweep">
-                    {/* Chrome title header */}
-                    <div
-                      className="flex items-center justify-between px-5 py-3.5 border-b border-slate-800/20"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="h-3 w-3 rounded-full" style={{ background: "#ff5f57" }} />
-                        <span className="h-3 w-3 rounded-full" style={{ background: "#ffbd2e" }} />
-                        <span className="h-3 w-3 rounded-full" style={{ background: "#28c840" }} />
-                      </div>
-
-                      <div
-                        className="hidden sm:flex items-center gap-0.5 rounded-lg p-1 bg-slate-950/40 border border-slate-800/10"
-                      >
-                        {["Payroll", "Contributors", "Payments"].map((t, i) => (
-                          <button
-                            key={t}
-                            className="rounded-md px-3 py-1 text-xs font-medium transition-all"
-                            style={
-                              i === 0
-                                ? {
-                                    background: "rgba(37,99,255,0.22)",
-                                    color: "#93c5fd",
-                                    border: "1px solid rgba(79,140,255,0.28)",
-                                  }
-                                : { color: "rgba(148, 163, 184, 0.7)" }
-                            }
-                          >
-                            {t}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Body content (unchanged layout, enhanced classes) */}
-                    <div className="p-5 space-y-3.5">
-                      {/* Metrics grid */}
-                      <div className="grid grid-cols-3 gap-3">
-                        {metrics.map(({ label, value, delta, icon: Icon, rgb, iconColor }) => (
-                          <div
-                            key={label}
-                            className="rounded-xl p-3.5 border-glow-hover showcase-metric-tile"
-                          >
-                            <div className="mb-2.5 flex items-center justify-between">
-                              <p className="text-[11px] font-medium text-slate-500">
-                                {label}
-                              </p>
-                              <div
-                                className="rounded-lg p-1.5"
-                                style={{
-                                  background: `rgba(${rgb},0.14)`,
-                                  border: `1px solid rgba(${rgb},0.25)`,
-                                }}
-                              >
-                                <Icon className="h-3 w-3" style={{ color: iconColor }} />
-                              </div>
-                            </div>
-                            <p className="text-xl font-bold tracking-tight text-white">{value}</p>
-                            <p className="mt-0.5 text-[11px]" style={{ color: "#4f8cff" }}>{delta}</p>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Progress details */}
-                      <div className="rounded-xl p-4 showcase-progress-panel">
-                        <div className="mb-4 flex items-center justify-between">
-                          <p className="text-xs font-semibold text-white">Cycle preparation</p>
-                          <span
-                            className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-                            style={{
-                              background: "rgba(37,99,255,0.11)",
-                              border: "1px solid rgba(79,140,255,0.22)",
-                              color: "#93c5fd",
-                            }}
-                          >
-                            Jun 29
-                          </span>
-                        </div>
-                        <div className="space-y-2.5">
-                          {bars.map(({ label, pct, from, to }, i) => (
-                            <div key={label}>
-                              <div className="mb-1.5 flex justify-between text-[11px]">
-                                <span className="text-slate-400">{label}</span>
-                                <span className="font-bold text-white">{pct}%</span>
-                              </div>
-                              <div
-                                className="h-1.5 rounded-full overflow-hidden"
-                                style={{ background: "rgba(255,255,255,0.04)" }}
-                              >
-                                <div
-                                  className={`h-1.5 rounded-full animate-bar ${
-                                    i === 0 ? "animate-bar-delay-1"
-                                    : i === 1 ? "animate-bar-delay-2"
-                                    : "animate-bar-delay-3"
-                                  }`}
-                                  style={{
-                                    width: `${pct}%`,
-                                    background: `linear-gradient(to right, ${from}, ${to})`,
-                                    boxShadow: `0 0 8px ${from}88`,
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Contributor List Table */}
-                      <div className="rounded-xl overflow-hidden showcase-table">
-                        {/* Table Header */}
-                        <div className="flex items-center justify-between px-4 py-2.5 showcase-table-header">
-                          <p className="text-xs font-semibold text-white">Staged contributors</p>
-                          <button className="text-xs font-medium flex items-center gap-1" style={{ color: "#4f8cff" }}>
-                            View all 18
-                            <ArrowUpRight className="h-3 w-3" />
-                          </button>
-                        </div>
-
-                        {/* Contributor items */}
-                        {transactions.map((tx, i) => (
-                          <div
-                            key={tx.name}
-                            className={`flex items-center justify-between px-4 py-2.5 transition-all duration-200 hover:brightness-110 ${
-                              i % 2 === 0 ? "showcase-table-row-even" : "showcase-table-row-odd"
-                            } ${i === transactions.length - 1 ? "showcase-table-row-last" : ""}`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <div
-                                className="h-7 w-7 shrink-0 rounded-full flex items-center justify-center text-xs font-bold text-white"
-                                style={{
-                                  background: `radial-gradient(circle at top left, rgba(${tx.rgb},0.50), rgba(${tx.rgb},0.20))`,
-                                  border: `1px solid rgba(${tx.rgb},0.28)`,
-                                }}
-                              >
-                                {tx.name[0]}
-                              </div>
-                              <div>
-                                <p className="text-xs font-semibold text-white leading-none mb-0.5">
-                                  {tx.name}
-                                </p>
-                                <p className="text-[11px] text-slate-400">
-                                  {tx.role}
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-3">
-                              <p className="text-xs font-bold text-white">{tx.amount}</p>
-                              <span
-                                className="rounded-full px-2 py-0.5 text-[10px] font-bold"
-                                style={{
-                                  background: `rgba(${tx.rgb},0.12)`,
-                                  border: `1px solid rgba(${tx.rgb},0.26)`,
-                                  color: tx.statusColor,
-                                }}
-                              >
-                                {tx.status}
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Window footer */}
-                    <div className="flex items-center justify-between px-5 py-3 showcase-footer">
-                      <div className="flex items-center gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        <p className="text-xs text-slate-400">
-                          Next cycle in 14 days
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <p className="text-xs font-semibold" style={{ color: "#4f8cff" }}>
-                          Jun 29, 2025
-                        </p>
-                        <ArrowUpRight className="h-3 w-3" style={{ color: "#4f8cff" }} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 
