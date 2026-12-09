@@ -788,3 +788,59 @@ a[target="_blank"]:hover button {
 .scene-node-symbol { box-shadow:0 0 18px rgba(65,175,255,.38); }
 .cinema-marquee { border-color:rgba(117,182,255,.2);background:linear-gradient(90deg,rgba(5,10,24,.92),rgba(15,21,45,.85),rgba(5,10,24,.92));box-shadow:0 0 28px rgba(50,144,255,.14),inset 0 1px 0 rgba(255,255,255,.09); }
 @media(max-width:767px){.scene-planet{top:43%;width:min(67vw,300px)}.planet-brandmark{width:45%;height:45%}.scene-earth-horizon{height:25%;left:-27%;right:-27%}}
+
+
+/* Liquid glass CTA — isolated to the landing-page Open workspace button */
+.liquid-workspace-button {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-width:154px;
+  justify-content:center;
+  border:1px solid rgba(151,184,255,.58);
+  color:#f8fbff;
+  background:
+    linear-gradient(112deg,rgba(20,42,89,.96) 0%,rgba(24,29,73,.96) 42%,rgba(64,29,103,.96) 100%);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.055) inset,
+    0 0 18px rgba(69,119,255,.22),
+    0 0 30px rgba(144,69,255,.14),
+    0 8px 24px rgba(0,0,0,.32);
+  transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;
+}
+.liquid-workspace-button::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-2px;
+  border-radius:inherit;
+  background:linear-gradient(108deg,transparent 8%,rgba(104,205,255,.08) 27%,rgba(255,255,255,.48) 43%,rgba(137,119,255,.28) 53%,transparent 72%);
+  background-size:220% 100%;
+  animation:liquid-cta-flow 4.2s ease-in-out infinite;
+  opacity:.78;
+}
+.liquid-workspace-button::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:1px;
+  border-radius:inherit;
+  background:linear-gradient(105deg,rgba(8,20,48,.97),rgba(20,25,64,.96) 55%,rgba(48,22,80,.97));
+}
+.liquid-button-label,.liquid-button-arrow {position:relative;z-index:1}
+.liquid-button-arrow {color:#dbeafe;transition:transform .28s ease,color .28s ease;filter:drop-shadow(0 0 5px rgba(150,192,255,.65))}
+.liquid-workspace-button:hover {
+  transform:translateY(-1px);
+  border-color:rgba(183,161,255,.92);
+  box-shadow:0 0 0 1px rgba(255,255,255,.09) inset,0 0 24px rgba(64,157,255,.35),0 0 42px rgba(164,79,255,.27),0 10px 28px rgba(0,0,0,.38);
+}
+.liquid-workspace-button:hover .liquid-button-arrow {transform:translate(2px,-1px);color:#fff}
+.liquid-workspace-button:focus-visible {outline:2px solid #9be7ff;outline-offset:4px}
+@keyframes liquid-cta-flow {
+  0%,100% {background-position:100% 50%;opacity:.58}
+  50% {background-position:0% 50%;opacity:1}
+}
+@media(prefers-reduced-motion:reduce) {
+  .liquid-workspace-button::before {animation:none}
+  .liquid-workspace-button,.liquid-button-arrow {transition:none}
+}
