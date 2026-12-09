@@ -844,3 +844,60 @@ a[target="_blank"]:hover button {
   .liquid-workspace-button::before {animation:none}
   .liquid-workspace-button,.liquid-button-arrow {transition:none}
 }
+
+
+/* Liquid glass treatment for the marked landing-page navigation capsule only */
+.liquid-nav {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid rgba(145,177,255,.55);
+  background:linear-gradient(115deg,rgba(12,27,59,.88),rgba(22,25,61,.78) 55%,rgba(48,22,77,.82));
+  box-shadow:0 0 0 1px rgba(255,255,255,.045) inset,0 0 18px rgba(72,131,255,.17),0 0 28px rgba(151,74,255,.12);
+}
+.liquid-nav::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-1px;
+  border-radius:inherit;
+  background:linear-gradient(105deg,transparent 12%,rgba(98,205,255,.12) 30%,rgba(255,255,255,.36) 46%,rgba(157,117,255,.22) 58%,transparent 78%);
+  background-size:230% 100%;
+  animation:liquid-cta-flow 5s ease-in-out infinite;
+  pointer-events:none;
+}
+.liquid-nav::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:1px;
+  border-radius:inherit;
+  background:linear-gradient(110deg,rgba(7,17,39,.96),rgba(15,21,53,.94) 58%,rgba(35,19,62,.94));
+  pointer-events:none;
+}
+.liquid-nav-link {
+  position:relative;
+  z-index:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  padding:0 13px;
+  border:1px solid transparent;
+  border-radius:999px;
+  transition:color .25s ease,border-color .25s ease,background .25s ease,box-shadow .25s ease;
+}
+.liquid-nav-link:hover {
+  color:#fff;
+  border-color:rgba(151,199,255,.38);
+  background:linear-gradient(110deg,rgba(62,139,255,.16),rgba(164,91,255,.18));
+  box-shadow:0 0 14px rgba(76,155,255,.18),0 0 20px rgba(155,85,255,.12),0 0 0 1px rgba(255,255,255,.04) inset;
+}
+.liquid-nav-link:focus-visible {
+  outline:2px solid #9be7ff;
+  outline-offset:2px;
+}
+@media(prefers-reduced-motion:reduce) {
+  .liquid-nav::before {animation:none}
+  .liquid-nav-link {transition:none}
+}
