@@ -901,3 +901,137 @@ a[target="_blank"]:hover button {
   .liquid-nav::before {animation:none}
   .liquid-nav-link {transition:none}
 }
+
+
+/* Natural Earth hero scene — replace the synthetic 3D orb with an atmospheric planet */
+.cinema-scene {
+  perspective:none;
+  filter:drop-shadow(0 28px 70px rgba(0,0,0,.34));
+}
+.scene-aura {
+  inset:7% 3% 2%;
+  border-radius:50%;
+  background:radial-gradient(ellipse at 54% 55%,rgba(36,139,206,.17),rgba(25,65,122,.09) 42%,transparent 72%);
+  filter:blur(42px);
+}
+.scene-planet {
+  top:43%;
+  width:min(45vw,390px);
+  padding:0;
+  overflow:visible;
+  border-radius:50%;
+  background:transparent;
+  box-shadow:0 0 0 1px rgba(156,220,255,.16),0 0 34px rgba(55,164,225,.22),0 0 105px rgba(40,104,190,.16);
+  animation:earth-drift 18s ease-in-out infinite;
+}
+.planet-core {
+  border:1px solid rgba(167,220,255,.68);
+  background:
+    radial-gradient(ellipse at 28% 23%,rgba(180,225,244,.38),transparent 24%),
+    radial-gradient(ellipse at 65% 72%,rgba(5,22,42,.78),transparent 44%),
+    radial-gradient(circle at 42% 36%,#2b7195 0%,#164d70 34%,#0b2d4e 62%,#06172c 82%,#020916 100%);
+  box-shadow:
+    inset -34px -26px 62px rgba(0,5,16,.82),
+    inset 12px 8px 28px rgba(171,226,255,.2),
+    0 0 0 5px rgba(93,186,235,.035),
+    0 0 32px rgba(64,174,231,.24),
+    0 0 90px rgba(49,117,205,.16);
+}
+.planet-core:before {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  border-radius:50%;
+  opacity:.92;
+  background:
+    radial-gradient(ellipse 24% 13% at 24% 30%,rgba(117,157,113,.85) 0 42%,transparent 70%),
+    radial-gradient(ellipse 19% 11% at 34% 43%,rgba(91,139,102,.8) 0 44%,transparent 72%),
+    radial-gradient(ellipse 16% 9% at 65% 29%,rgba(126,157,112,.72) 0 42%,transparent 74%),
+    radial-gradient(ellipse 22% 12% at 69% 58%,rgba(104,148,108,.72) 0 40%,transparent 72%),
+    radial-gradient(ellipse 12% 8% at 48% 69%,rgba(104,144,116,.58) 0 40%,transparent 72%),
+    radial-gradient(ellipse 34% 12% at 34% 21%,rgba(222,242,247,.52),transparent 72%),
+    radial-gradient(ellipse 27% 10% at 68% 42%,rgba(224,242,249,.42),transparent 74%),
+    radial-gradient(ellipse 32% 12% at 44% 78%,rgba(214,236,246,.34),transparent 72%);
+  filter:blur(5px);
+  mix-blend-mode:screen;
+}
+.planet-core:after {
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:-1px;
+  border-radius:50%;
+  pointer-events:none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320'%3E%3Cfilter id='cloud'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018 .055' numOctaves='4' seed='8'/%3E%3CfeColorMatrix values='1 0 0 0 .35 0 1 0 0 .42 0 0 1 0 .48 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23cloud)'/%3E%3C/svg%3E") center/cover,
+    linear-gradient(112deg,rgba(220,246,255,.18),transparent 28% 62%,rgba(0,4,17,.52));
+  opacity:.48;
+  mix-blend-mode:screen;
+}
+.planet-brandmark {
+  z-index:5;
+  top:46%;
+  width:43%;
+  height:43%;
+  filter:drop-shadow(0 0 12px rgba(91,203,255,.48)) drop-shadow(0 0 26px rgba(137,95,255,.28));
+}
+.planet-caption { z-index:6; color:rgba(221,240,255,.62); text-shadow:0 1px 8px rgba(0,0,0,.8); }
+.planet-ring,.planet-ring-two { display:none; }
+.scene-orbit { opacity:.18; border-color:rgba(133,197,226,.16); box-shadow:none; }
+.scene-orbit-three { display:none; }
+.scene-light-ribbon { opacity:.32; filter:blur(2px); }
+.ribbon-cyan { border-top-width:2px; box-shadow:0 -3px 12px rgba(38,190,255,.3); }
+.ribbon-violet { opacity:.18; border-top-width:1px; box-shadow:0 -3px 12px rgba(168,93,255,.22); }
+.scene-earth-horizon {
+  z-index:2;
+  height:27%;
+  bottom:-5%;
+  left:-22%;
+  right:-22%;
+  transform:none;
+  overflow:hidden;
+  mask-image:linear-gradient(to bottom,transparent 0%,black 24%,black 100%);
+}
+.earth-atmosphere {
+  top:0;
+  height:38%;
+  border-radius:50% 50% 0 0/100% 100% 0 0;
+  background:linear-gradient(180deg,rgba(160,224,255,.76),rgba(65,159,218,.2) 34%,transparent 92%);
+  filter:blur(12px);
+  box-shadow:0 -8px 38px rgba(69,174,231,.28);
+}
+.earth-surface {
+  top:9%;
+  height:210%;
+  border-top:1px solid rgba(157,218,246,.42);
+  background:
+    radial-gradient(ellipse at 46% 5%,rgba(61,128,157,.54),transparent 35%),
+    radial-gradient(ellipse at 72% 18%,rgba(39,93,117,.38),transparent 30%),
+    linear-gradient(180deg,#173e59 0%,#0a2037 42%,#030a16 85%);
+  box-shadow:0 -2px 18px rgba(75,170,218,.28),inset 0 18px 42px rgba(104,183,220,.1);
+}
+.earth-city-lights {
+  opacity:.45;
+  filter:blur(.5px) drop-shadow(0 0 4px rgba(255,181,112,.6));
+}
+.scene-node,.scene-data-card {
+  background:linear-gradient(135deg,rgba(7,19,35,.78),rgba(5,12,25,.72));
+  border-color:rgba(174,218,242,.2);
+  box-shadow:0 12px 36px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter:blur(16px) saturate(125%);
+}
+.scene-token { opacity:.68; transform:scale(.82); }
+.scene-packet { opacity:.55; }
+@keyframes earth-drift {
+  0%,100% { transform:translate(-50%,-50%) translateY(0); }
+  50% { transform:translate(-50%,-50%) translateY(-7px); }
+}
+@media(max-width:767px) {
+  .scene-planet { top:43%;width:min(67vw,300px); }
+  .scene-earth-horizon { height:24%;left:-28%;right:-28%; }
+  .scene-token { opacity:.45; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .scene-planet { animation:none; }
+}
