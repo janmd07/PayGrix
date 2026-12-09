@@ -37,8 +37,8 @@ export default function LandingPage() {
           </span>
           <span className="text-lg font-semibold tracking-tight">PayGrix</span>
         </Link>
-        <nav className="cinema-nav hidden items-center gap-1 rounded-full border border-white/[0.09] bg-white/[0.035] p-1.5 text-[13px] text-white/60 backdrop-blur-xl md:flex" aria-label="Main navigation">
-          <Link href="#platform" className="cinema-nav-link transition hover:text-white">Platform</Link>
+        <nav className="cinema-nav liquid-nav hidden items-center gap-1 rounded-full p-1.5 text-[13px] text-white/75 backdrop-blur-xl md:flex" aria-label="Main navigation">
+          <Link href="#platform" className="cinema-nav-link liquid-nav-link transition hover:text-white">Platform</Link>
           <Link href="#networks" className="cinema-nav-link transition hover:text-white">Networks</Link>
           <Link href="/bridge" className="cinema-nav-link transition hover:text-white">Bridge</Link>
           <Link href="/swap" className="cinema-nav-link transition hover:text-white">Swap</Link>
