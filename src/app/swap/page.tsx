@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { History, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { AppShell } from "@/components/layout/app-shell";
 import { PageHeader } from "@/components/layout/page-header";
 import { useArcWallet } from "@/components/wallet/use-arc-wallet";
@@ -14,6 +16,7 @@ import { baseMainnetPublicClient } from "@/lib/base-client";
 
 export default function SwapPage() {
   const [selectedSwapNetwork, setSelectedSwapNetwork] = useState<SupportedSwapChain>("ArcMainnet");
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const { address, isConnected } = useArcWallet();
 
   // Swap-specific states and hooks
@@ -215,7 +218,19 @@ export default function SwapPage() {
         eyebrow="Swap"
         title="Token Swap"
         description="Swap USDC and EURC same-chain on Arc Mainnet and Base Mainnet."
+        action={isConnected && address ? (
+          <Button type="button" variant="outline" size="sm" onClick={() => setIsHistoryOpen((open) => !open)} className="gap-2 border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]">
+            {isHistoryOpen ? <X className="h-4 w-4" /> : <History className="h-4 w-4" />}
+            {isHistoryOpen ? "Close history" : "History"}
+          </Button>
+        ) : undefined}
       />
+
+      {isHistoryOpen && isConnected && address && (
+        <div className="mb-6">
+          <SwapHistory swaps={swaps} isConnected={true} />
+        </div>
+      )}
 
       <div className="space-y-6">
         <SwapForm
@@ -230,13 +245,6 @@ export default function SwapPage() {
         />
       </div>
 
-      {/* Bottom: History */}
-      <div className="mt-6">
-        <SwapHistory
-          swaps={swaps}
-          isConnected={Boolean(isConnected && address)}
-        />
-      </div>
     </AppShell>
   );
 }
