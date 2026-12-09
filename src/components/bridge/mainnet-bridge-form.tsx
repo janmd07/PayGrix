@@ -655,7 +655,8 @@ export function MainnetBridgeForm() {
               </div>
             )}
 
-            {/* Route Details Panel */}
+            {/* Route Details Panel — visible only after wallet connection */}
+            {isConnected && (
             <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4.5 space-y-3 text-xs">
               <div className="flex justify-between items-center border-b border-white/5 pb-2">
                 <span className="font-semibold text-slate-300">Route Info</span>
@@ -711,6 +712,7 @@ export function MainnetBridgeForm() {
                 </div>
               </div>
             </div>
+            )}
 
             {/* Double-burn Prevention Warning Banner */}
             {hasActiveRouteTransfer && status === "idle" && (
