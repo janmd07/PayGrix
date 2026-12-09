@@ -43,8 +43,8 @@ export default function LandingPage() {
           <Link href="/bridge" className="cinema-nav-link transition hover:text-white">Bridge</Link>
           <Link href="/swap" className="cinema-nav-link transition hover:text-white">Swap</Link>
         </nav>
-        <Link href="/dashboard" className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-5 text-sm font-medium transition hover:border-cyan-200/40 hover:bg-white/10">
-          Open workspace <ArrowUpRight className="h-4 w-4" />
+        <Link href="/dashboard" className="liquid-workspace-button group inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold" aria-label="Open PayGrix workspace">
+          <span className="liquid-button-label">Open workspace</span><ArrowUpRight className="liquid-button-arrow h-4 w-4" />
         </Link>
       </header>
 
