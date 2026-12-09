@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { History, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { AppShell } from "@/components/layout/app-shell";
 import { PageHeader } from "@/components/layout/page-header";
 import { getCctpDomain, IRIS_SANDBOX_BASE, BRIDGE_EXPLORER_URLS } from "@/config/bridge-assets";
@@ -29,6 +31,7 @@ import { basePublicClient } from "@/lib/base-client";
 
 export default function BridgePage() {
   const [transfers, setTransfers] = useState<BridgeTransfer[]>([]);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   const { address, isConnected } = useArcWallet();
 
@@ -332,19 +335,24 @@ export default function BridgePage() {
         eyebrow="Liquidity & Bridge"
         title="Liquidity Management"
         description="Bridge USDC tokens seamlessly across supported Mainnet networks."
+        action={isConnected && address ? (
+          <Button type="button" variant="outline" size="sm" onClick={() => setIsHistoryOpen((open) => !open)} className="gap-2 border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]">
+            {isHistoryOpen ? <X className="h-4 w-4" /> : <History className="h-4 w-4" />}
+            {isHistoryOpen ? "Close history" : "History"}
+          </Button>
+        ) : undefined}
       />
+
+      {isHistoryOpen && isConnected && address && (
+        <div className="mb-6">
+          <TransferHistory transfers={transfers} isConnected={true} />
+        </div>
+      )}
 
       <div className="space-y-6">
         <MainnetBridgeForm />
       </div>
 
-      {/* Bottom: History */}
-      <div className="mt-6">
-        <TransferHistory
-          transfers={transfers}
-          isConnected={Boolean(isConnected && address)}
-        />
-      </div>
     </AppShell>
   );
 }
