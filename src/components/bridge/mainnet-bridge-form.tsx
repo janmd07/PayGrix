@@ -412,6 +412,8 @@ export function MainnetBridgeForm() {
 
   return (
     <div className="space-y-6">
+      {isConnected && address ? (
+        <>
       <Card className="border border-white/10 bg-[#060f24]/60 backdrop-blur-lg relative overflow-hidden shadow-[0_8px_32px_rgba(6,15,36,0.5)] w-full max-w-[500px] mx-auto">
         {/* Elegant top gradient accent line */}
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500" />
@@ -1294,6 +1296,8 @@ export function MainnetBridgeForm() {
           </div>
         </CardContent>
       </Card>
+        </>
+      ) : null}
     </div>
   );
 }
