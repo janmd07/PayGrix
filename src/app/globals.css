@@ -1035,3 +1035,141 @@ a[target="_blank"]:hover button {
 @media(prefers-reduced-motion:reduce) {
   .scene-planet { animation:none; }
 }
+
+
+/* From Uiverse.io by StealthWorm - https://uiverse.io/StealthWorm/spotty-horse-48
+   MIT License, Copyright (c) StealthWorm (thierry) */
+.paygrix-space-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 5.4rem;
+  height: 2.75rem;
+  padding: 0 1.05rem;
+  overflow: hidden;
+  border: double 2px transparent;
+  border-radius: 5rem;
+  background-image: linear-gradient(#111426, #111426),
+    linear-gradient(137.48deg, #ffdb3b 10%, #fe53bb 45%, #8f51ea 67%, #0044ff 87%);
+  background-origin: border-box;
+  background-clip: content-box, border-box;
+  background-size: 300% 300%;
+  backdrop-filter: blur(1rem);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .5s, border-color .3s, box-shadow .3s;
+  animation: paygrix-space-gradient 5s ease infinite;
+}
+.paygrix-space-btn strong {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  white-space: nowrap;
+  text-shadow: 0 0 4px #fff;
+}
+.paygrix-space-stars-wrap {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  backdrop-filter: blur(1rem);
+  transition: background-color .5s;
+}
+.paygrix-space-stars {
+  position: relative;
+  display: block;
+  width: 200rem;
+  height: 200rem;
+  background: transparent;
+}
+.paygrix-space-stars::before,
+.paygrix-space-stars::after {
+  content: "";
+  position: absolute;
+  background-image: radial-gradient(#fff 1px, transparent 1%);
+  background-size: 50px 50px;
+}
+.paygrix-space-stars::before {
+  top: 0;
+  left: -50%;
+  width: 170%;
+  height: 500%;
+  opacity: .5;
+  animation: paygrix-space-star-drift 60s linear infinite;
+}
+.paygrix-space-stars::after {
+  top: -10rem;
+  left: -100rem;
+  width: 100%;
+  height: 100%;
+  animation: paygrix-space-star-rotate 90s linear infinite;
+}
+.paygrix-space-glow {
+  position: absolute;
+  z-index: -1;
+  display: flex;
+  width: 90%;
+  pointer-events: none;
+}
+.paygrix-space-circle {
+  width: 100%;
+  height: 30px;
+  filter: blur(2rem);
+  animation: paygrix-space-pulse 4s infinite;
+}
+.paygrix-space-circle:first-child { background: rgba(254, 83, 186, .636); }
+.paygrix-space-circle:last-child { background: rgba(142, 81, 234, .704); }
+.paygrix-space-btn:hover {
+  transform: scale(1.07);
+  box-shadow: 0 0 24px rgba(143, 81, 234, .22);
+}
+.paygrix-space-btn:hover .paygrix-space-stars-wrap {
+  z-index: 1;
+  background-color: #171326;
+}
+.paygrix-space-btn:active {
+  border-color: #fe53bb;
+  background-clip: content-box, border-box;
+  animation: none;
+  transform: scale(1.02);
+}
+.paygrix-space-btn:active .paygrix-space-circle { background: #fe53bb; }
+.paygrix-space-btn:focus-visible {
+  outline: 2px solid #9bdcff;
+  outline-offset: 4px;
+}
+.paygrix-space-workspace {
+  min-width: 9.2rem;
+  padding-inline: 1.25rem;
+  height: 2.9rem;
+}
+.paygrix-space-workspace strong { letter-spacing: .015em; font-size: 11px; }
+@keyframes paygrix-space-star-drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-135rem); }
+}
+@keyframes paygrix-space-star-rotate {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0); }
+}
+@keyframes paygrix-space-gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes paygrix-space-pulse {
+  0%, 100% { transform: scale(.75); box-shadow: 0 0 0 0 rgba(0,0,0,0); }
+  70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(0,0,0,0); }
+}
+@media (max-width: 767px) {
+  .paygrix-space-workspace { min-width: 8.3rem; height: 2.65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paygrix-space-btn, .paygrix-space-stars::before, .paygrix-space-stars::after,
+  .paygrix-space-circle { animation: none !important; transition: none !important; }
+}
