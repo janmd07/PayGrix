@@ -1909,3 +1909,69 @@ a[target="_blank"]:hover button {
   .paygrix-cta-feature-button { transition: none !important; }
   .paygrix-cta-feature-border::before { animation: none !important; }
 }
+
+/* PayGrix landing marquee — vivid glass highlight, isolated to the ticker strip */
+.cinema-marquee {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: 22px;
+  padding-bottom: 22px;
+  border-top-color: rgba(87, 224, 255, .42);
+  border-bottom-color: rgba(133, 113, 255, .38);
+  border-left-color: rgba(87, 224, 255, .34);
+  border-right-color: rgba(133, 113, 255, .34);
+  background:
+    radial-gradient(ellipse at 14% 50%, rgba(20, 205, 220, .24), transparent 38%),
+    radial-gradient(ellipse at 82% 50%, rgba(116, 75, 255, .25), transparent 42%),
+    linear-gradient(100deg, #092536 0%, #102b4b 34%, #201a49 68%, #092a38 100%);
+  box-shadow:
+    0 0 0 1px rgba(94, 211, 255, .08),
+    0 10px 38px rgba(0, 0, 0, .32),
+    0 0 34px rgba(35, 160, 255, .16),
+    inset 0 1px 0 rgba(225, 250, 255, .2),
+    inset 0 -1px 0 rgba(158, 142, 255, .18);
+}
+.cinema-marquee::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(92, 229, 255, .12), transparent 22% 76%, rgba(158, 111, 255, .13));
+}
+.cinema-marquee::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 8%;
+  right: 8%;
+  top: -34px;
+  height: 54px;
+  pointer-events: none;
+  border-radius: 50%;
+  background: rgba(54, 190, 255, .2);
+  filter: blur(34px);
+}
+.cinema-marquee .marquee-track {
+  position: relative;
+  z-index: 1;
+}
+.cinema-marquee .marquee-group {
+  color: rgba(231, 245, 255, .76);
+  text-shadow: 0 0 14px rgba(95, 210, 255, .16);
+}
+.cinema-marquee .marquee-group i {
+  color: #70edff;
+  font-size: 16px;
+  text-shadow: 0 0 8px rgba(83, 231, 255, .9), 0 0 20px rgba(83, 170, 255, .55);
+}
+@media (max-width: 767px) {
+  .cinema-marquee {
+    padding-top: 17px;
+    padding-bottom: 17px;
+  }
+  .cinema-marquee .marquee-group {
+    letter-spacing: .18em;
+  }
+}
