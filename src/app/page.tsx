@@ -20,6 +20,23 @@ const capabilities = [
   { number: "04", title: "Cross-chain bridge", description: "Move supported stablecoins between Arc and Base with transaction activity visible onchain.", detail: "BRIDGE · ARC ↔ BASE", href: "/bridge", icon: ArrowLeftRight },
 ];
 
+// From Uiverse.io by StealthWorm - https://uiverse.io/StealthWorm/spotty-horse-48
+// MIT License, Copyright (c) StealthWorm (thierry)
+function SpaceNavButton({ href, children, className = "" }: { href: string; children: React.ReactNode; className?: string }) {
+  return (
+    <Link href={href} className={`paygrix-space-btn ${className}`}>
+      <strong>{children}</strong>
+      <span className="paygrix-space-stars-wrap" aria-hidden="true">
+        <span className="paygrix-space-stars" />
+      </span>
+      <span className="paygrix-space-glow" aria-hidden="true">
+        <span className="paygrix-space-circle" />
+        <span className="paygrix-space-circle" />
+      </span>
+    </Link>
+  );
+}
+
 export default function LandingPage() {
   return (
     <main className="paygrix-cinema min-h-screen overflow-hidden bg-[#050812] text-white selection:bg-cyan-300/25">
@@ -37,15 +54,15 @@ export default function LandingPage() {
           </span>
           <span className="text-lg font-semibold tracking-tight">PayGrix</span>
         </Link>
-        <nav className="cinema-nav liquid-nav hidden items-center gap-1 rounded-full p-1.5 text-[13px] text-white/75 backdrop-blur-xl md:flex" aria-label="Main navigation">
-          <Link href="#platform" className="cinema-nav-link liquid-nav-link transition hover:text-white">Platform</Link>
-          <Link href="#networks" className="cinema-nav-link transition hover:text-white">Networks</Link>
-          <Link href="/bridge" className="cinema-nav-link transition hover:text-white">Bridge</Link>
-          <Link href="/swap" className="cinema-nav-link transition hover:text-white">Swap</Link>
+        <nav className="cinema-nav hidden items-center gap-2 md:flex" aria-label="Main navigation">
+          <SpaceNavButton href="#platform">Platform</SpaceNavButton>
+          <SpaceNavButton href="#networks">Networks</SpaceNavButton>
+          <SpaceNavButton href="/bridge">Bridge</SpaceNavButton>
+          <SpaceNavButton href="/swap">Swap</SpaceNavButton>
         </nav>
-        <Link href="/dashboard" className="liquid-workspace-button group inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold" aria-label="Open PayGrix workspace">
-          <span className="liquid-button-label">Open workspace</span><ArrowUpRight className="liquid-button-arrow h-4 w-4" />
-        </Link>
+        <SpaceNavButton href="/dashboard" className="paygrix-space-workspace" >
+          <span className="inline-flex items-center gap-2">Open workspace <ArrowUpRight className="h-4 w-4" /></span>
+        </SpaceNavButton>
       </header>
 
       <section className="cinema-hero relative z-10 mx-auto grid min-h-[790px] max-w-[1440px] items-center gap-4 px-6 pb-24 pt-12 lg:grid-cols-[.88fr_1.12fr] lg:px-12 lg:pb-32 lg:pt-10">
