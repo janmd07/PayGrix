@@ -70,7 +70,6 @@ export function MainnetBridgeForm() {
   const [amount, setAmount] = useState<string>("");
   const [recipientAddress, setRecipientAddress] = useState<string>("");
   const [isCustomRecipientOpen, setIsCustomRecipientOpen] = useState<boolean>(false);
-  const [isReviewModalOpen, setIsReviewModalOpen] = useState<boolean>(false);
   const [activeDropdown, setActiveDropdown] = useState<"source" | "destination" | null>(null);
   const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
 
@@ -139,6 +138,21 @@ export function MainnetBridgeForm() {
       t.status !== "Failed"
   );
   const hasActiveRouteTransfer = activeRouteTransfers.length > 0;
+  const showRouteDetails =
+    isConnected &&
+    isValidAmount &&
+    !isOverBalance &&
+    isRecipientValid &&
+    isRouteAllowed &&
+    !isSameChain &&
+    status === "idle" &&
+    !hasActiveRouteTransfer;
+  const showPrimaryAction =
+    !isConnected ||
+    status === "ReadyToClaim" ||
+    status === "complete" ||
+    status === "ReconciliationRequired" ||
+    (status === "idle" && showRouteDetails);
 
   const isFormInvalid =
     !isValidAmount ||
@@ -408,7 +422,7 @@ export function MainnetBridgeForm() {
     if (isOverBalance) return "Insufficient USDC Balance";
     if (!isValidAmount) return "Enter USDC Amount (Min 0.01)";
     if (!isRecipientValid) return "Enter Valid Destination Recipient";
-    return "Review Bridge Details";
+    return "Bridge USDC";
   };
 
   return (
@@ -656,6 +670,48 @@ export function MainnetBridgeForm() {
               </div>
             )}
 
+            {/* Inline Route Details — shown only after a valid bridge amount is entered */}
+            {showRouteDetails && (
+              <div className="rounded-2xl border border-indigo-400/20 bg-gradient-to-br from-[#0b1530] via-[#091326] to-[#070e1c] p-4 space-y-3 shadow-[0_8px_28px_rgba(30,64,175,0.12)] animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-white">Bridge Details</h3>
+                    <p className="mt-0.5 text-[11px] text-slate-400">Review your transfer route before bridging.</p>
+                  </div>
+                  <span className="flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-mono text-emerald-400">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> CCTP V2 Active
+                  </span>
+                </div>
+
+                <div className="rounded-xl border border-indigo-400/15 bg-indigo-500/[0.07] p-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[10px] uppercase tracking-wider text-slate-500">You send</p>
+                      <p className="mt-1 text-lg font-bold text-white">{amount} <span className="text-xs font-medium text-slate-400">USDC</span></p>
+                      <p className="text-[11px] text-slate-400">{sourceChain}</p>
+                    </div>
+                    <Globe className="h-5 w-5 shrink-0 text-indigo-400" />
+                    <div className="min-w-0 text-right">
+                      <p className="text-[10px] uppercase tracking-wider text-slate-500">You receive</p>
+                      <p className="mt-1 text-lg font-bold text-white">{parseFloat(amount || "0").toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 })} <span className="text-xs font-medium text-slate-400">USDC</span></p>
+                      <p className="text-[11px] text-slate-400">{destinationChain}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  <div className="flex justify-between gap-4"><span className="text-slate-400">Route</span><span className="text-right font-mono text-slate-200">{sourceChain} (Domain {currentSourceConfig.domain}) → {destinationChain} (Domain {currentDestConfig.domain})</span></div>
+                  <div className="flex justify-between gap-4"><span className="text-slate-400">Asset</span><span className="text-slate-200">USDC</span></div>
+                  <div className="flex justify-between gap-4"><span className="text-slate-400">Recipient</span><span className="max-w-[68%] break-all text-right font-mono text-[11px] text-slate-200">{effectiveRecipient}</span></div>
+                  <div className="flex justify-between gap-4"><span className="text-slate-400">Protocol</span><span className="text-right text-slate-200">{sourceChain === "Base Mainnet" && destinationChain === "Arc Mainnet" ? "Circle CCTP V2 Fast Forwarding" : "Circle CCTP V2 (1:1 Burn/Mint)"}</span></div>
+                  <div className="flex justify-between gap-4"><span className="text-slate-400">TokenMessengerV2</span><span className="font-mono text-[11px] text-slate-300">{currentSourceConfig.tokenMessengerV2.slice(0, 6)}...{currentSourceConfig.tokenMessengerV2.slice(-4)}</span></div>
+                  <div className="flex justify-between gap-4"><span className="text-slate-400">MessageTransmitterV2</span><span className="font-mono text-[11px] text-slate-300">{currentDestConfig.messageTransmitterV2.slice(0, 6)}...{currentDestConfig.messageTransmitterV2.slice(-4)}</span></div>
+                  <div className="flex justify-between gap-4"><span className="text-slate-400">Rate</span><span className="text-slate-200">1:1 (No Slippage)</span></div>
+                  <div className="flex justify-between gap-4 border-t border-white/10 pt-2"><span className="text-slate-400">Estimated Time</span><span className="text-right font-medium text-emerald-400">{sourceChain === "Base Mainnet" && destinationChain === "Arc Mainnet" ? "Fast finality (Automatic Arc mint)" : "~2–8 minutes (Finality + Attestation)"}</span></div>
+                </div>
+              </div>
+            )}
+
             {/* Double-burn Prevention Warning Banner */}
             {hasActiveRouteTransfer && status === "idle" && (
               <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3.5 flex items-start gap-3">
@@ -671,7 +727,8 @@ export function MainnetBridgeForm() {
               </div>
             )}
 
-            {/* Action Button */}
+            {/* Primary Bridge Action */}
+            {showPrimaryAction && (
             <Button
               type="button"
               disabled={
@@ -713,12 +770,17 @@ export function MainnetBridgeForm() {
                   }
                   return;
                 }
-                if (isFormInvalid || status !== "idle") return;
+                if (isFormInvalid || status !== "idle" || hasActiveRouteTransfer) return;
 
-                setIsReviewModalOpen(true);
+                startSourceBridgeFlow({
+                  sourceChain,
+                  destinationChain,
+                  amount,
+                  recipientAddress: effectiveRecipient as `0x${string}`,
+                });
               }}
               className={cn(
-                "w-full h-12 text-sm font-bold text-white rounded-xl shadow-[0_4px_20px_rgba(79,70,229,0.3)] transition-all duration-300 cursor-pointer disabled:opacity-50 disabled:from-slate-800 disabled:via-slate-800 disabled:to-slate-800 disabled:text-slate-200 disabled:shadow-none disabled:cursor-not-allowed",
+                "w-full h-14 text-sm font-extrabold tracking-wide text-white rounded-xl border border-white/10 shadow-[0_8px_28px_rgba(79,70,229,0.32)] transition-all duration-300 cursor-pointer disabled:opacity-50 disabled:from-slate-800 disabled:via-slate-800 disabled:to-slate-800 disabled:text-slate-200 disabled:shadow-none disabled:cursor-not-allowed hover:-translate-y-0.5 active:translate-y-0",
                 status === "ReadyToClaim"
                   ? "bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 animate-pulse shadow-[0_4px_20px_rgba(168,85,247,0.3)]"
                   : status === "complete"
@@ -733,105 +795,6 @@ export function MainnetBridgeForm() {
             >
               {getButtonContent()}
             </Button>
-
-            {isReviewModalOpen && (
-              <div
-                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-150"
-                onMouseDown={(event) => {
-                  if (event.target === event.currentTarget) setIsReviewModalOpen(false);
-                }}
-                role="presentation"
-              >
-                <div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby="bridge-review-title"
-                  className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-indigo-400/20 bg-[#070e1c] shadow-[0_24px_80px_rgba(0,0,0,0.7)]"
-                >
-                  <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500" />
-                  <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-                    <div>
-                      <h3 id="bridge-review-title" className="text-base font-bold text-white">Review Bridge Transfer</h3>
-                      <p className="mt-1 text-[11px] text-slate-400">Check the transfer details before continuing.</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsReviewModalOpen(false)}
-                      className="rounded-lg border border-white/10 px-2.5 py-1.5 text-slate-400 hover:bg-white/5 hover:text-white"
-                      aria-label="Close bridge review"
-                    >
-                      ✕
-                    </button>
-                  </div>
-
-                  <div className="space-y-4 p-5">
-                    <div className="rounded-xl border border-indigo-400/20 bg-indigo-500/[0.08] p-4">
-                      <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">You are bridging</div>
-                      <div className="mt-2 flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="text-xs text-slate-400">{sourceChain}</div>
-                          <div className="mt-1 text-xl font-bold text-white">{amount} <span className="text-sm text-slate-400">USDC</span></div>
-                        </div>
-                        <Globe className="h-5 w-5 shrink-0 text-indigo-400" />
-                        <div className="min-w-0 text-right">
-                          <div className="text-xs text-slate-400">{destinationChain}</div>
-                          <div className="mt-1 text-xl font-bold text-white">{parseFloat(amount || "0").toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 })} <span className="text-sm text-slate-400">USDC</span></div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2 rounded-xl border border-white/10 bg-white/[0.02] p-4 text-xs">
-                      <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                        <span className="font-semibold text-slate-200">Route Info</span>
-                        <span className="flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-mono text-emerald-400">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> CCTP V2 Active
-                        </span>
-                      </div>
-                      <div className="flex justify-between gap-4"><span className="text-slate-400">Route</span><span className="text-right font-mono text-slate-200">{sourceChain} (Domain {currentSourceConfig.domain}) → {destinationChain} (Domain {currentDestConfig.domain})</span></div>
-                      <div className="flex justify-between gap-4"><span className="text-slate-400">Asset</span><span className="text-slate-200">USDC</span></div>
-                      <div className="flex justify-between gap-4"><span className="text-slate-400">Recipient</span><span className="max-w-[68%] break-all text-right font-mono text-slate-200">{effectiveRecipient}</span></div>
-                      <div className="flex justify-between gap-4"><span className="text-slate-400">Protocol</span><span className="text-right text-slate-200">{sourceChain === "Base Mainnet" && destinationChain === "Arc Mainnet" ? "Circle CCTP V2 Fast Forwarding" : "Circle CCTP V2 (1:1 Burn/Mint)"}</span></div>
-                      <div className="flex justify-between gap-4"><span className="text-slate-400">TokenMessengerV2</span><span className="font-mono text-[11px] text-slate-300">{currentSourceConfig.tokenMessengerV2.slice(0, 6)}...{currentSourceConfig.tokenMessengerV2.slice(-4)}</span></div>
-                      <div className="flex justify-between gap-4"><span className="text-slate-400">MessageTransmitterV2</span><span className="font-mono text-[11px] text-slate-300">{currentDestConfig.messageTransmitterV2.slice(0, 6)}...{currentDestConfig.messageTransmitterV2.slice(-4)}</span></div>
-                      <div className="flex justify-between gap-4"><span className="text-slate-400">Rate</span><span className="text-slate-200">1:1 (No Slippage)</span></div>
-                      <div className="flex justify-between gap-4 border-t border-white/10 pt-2"><span className="text-slate-400">Estimated Time</span><span className="text-right font-medium text-emerald-400">{sourceChain === "Base Mainnet" && destinationChain === "Arc Mainnet" ? "Fast finality (Automatic Arc mint)" : "~2–8 minutes (Finality + Attestation)"}</span></div>
-                    </div>
-
-                    <div className="flex items-start gap-2 rounded-lg bg-amber-500/[0.08] p-3 text-[11px] leading-relaxed text-amber-300">
-                      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                      <span>Non-custodial transfer via Circle CCTP V2 official smart contracts. Confirm only if the amount, route and recipient are correct.</span>
-                    </div>
-
-                    <div className="flex gap-3">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setIsReviewModalOpen(false)}
-                        className="h-11 flex-1 border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/10 hover:text-white"
-                      >
-                        Back to Edit
-                      </Button>
-                      <Button
-                        type="button"
-                        disabled={isFormInvalid || status !== "idle" || hasActiveRouteTransfer}
-                        onClick={() => {
-                          if (isFormInvalid || status !== "idle" || hasActiveRouteTransfer) return;
-                          setIsReviewModalOpen(false);
-                          startSourceBridgeFlow({
-                            sourceChain,
-                            destinationChain,
-                            amount,
-                            recipientAddress: effectiveRecipient as `0x${string}`,
-                          });
-                        }}
-                        className="h-11 flex-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 font-bold text-white hover:from-blue-500 hover:via-indigo-500 hover:to-purple-500 disabled:opacity-50"
-                      >
-                        Confirm &amp; Continue
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
             )}
 
             {/* Status Section */}
