@@ -1294,3 +1294,39 @@ a[target="_blank"]:hover button {
   .paygrix-moody-card-content,
   .paygrix-moody-icon { transition: none !important; }
 }
+
+
+/* From Uiverse.io by Allyhere - https://uiverse.io/Allyhere/strong-pug-22
+   MIT License, Copyright (c) Allyhere (Camilo Micheletto) */
+.paygrix-donate-btn {
+  --paygrix-btn-bg-1: hsla(194 100% 69% / 1);
+  --paygrix-btn-bg-2: hsla(217 100% 56% / 1);
+  --paygrix-btn-bg-color: hsla(360 100% 100% / 1);
+  --paygrix-btn-radii: 0.5em;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  padding: 0.9em 1.4em;
+  min-width: 160px;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-decoration: none;
+  transition: 0.8s;
+  background-size: 280% auto;
+  background-image: linear-gradient(325deg, var(--paygrix-btn-bg-2) 0%, var(--paygrix-btn-bg-1) 55%, var(--paygrix-btn-bg-2) 90%);
+  border: none;
+  border-radius: var(--paygrix-btn-radii);
+  color: var(--paygrix-btn-bg-color);
+  box-shadow: 0 0 20px rgba(71, 184, 255, 0.5), 0 5px 5px -1px rgba(58, 125, 233, 0.25), inset 4px 4px 8px rgba(175, 230, 255, 0.5), inset -4px -4px 8px rgba(19, 95, 216, 0.35);
+}
+.paygrix-donate-btn:hover { background-position: right top; }
+.paygrix-donate-btn:is(:focus, :focus-visible, :active) {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--paygrix-btn-bg-color), 0 0 0 6px var(--paygrix-btn-bg-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .paygrix-donate-btn { transition: linear; }
+}
