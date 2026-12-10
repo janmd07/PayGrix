@@ -37,6 +37,28 @@ function SpaceNavButton({ href, children, className = "" }: { href: string; chil
   );
 }
 
+// From Uiverse.io by andrew-demchenk0 - https://uiverse.io/andrew-demchenk0/odd-squid-52
+// MIT License, Copyright (c) andrew-demchenk0 (A)
+function FooterSettingsButton({ href, children, external = false }: { href: string; children: React.ReactNode; external?: boolean }) {
+  const content = (
+    <>
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" viewBox="0 0 20 20" height="20" fill="none" className="paygrix-footer-settings-icon" aria-hidden="true">
+        <g strokeWidth="1.5" strokeLinecap="round" stroke="#5d41de">
+          <circle r="2.5" cy="10" cx="10" />
+          <path fillRule="evenodd" d="m8.39079 2.80235c.53842-1.51424 2.67991-1.51424 3.21831-.00001.3392.95358 1.4284 1.40477 2.3425.97027 1.4514-.68995 2.9657.82427 2.2758 2.27575-.4345.91407.0166 2.00334.9702 2.34248 1.5143.53842 1.5143 2.67996 0 3.21836-.9536.3391-1.4047 1.4284-.9702 2.3425.6899 1.4514-.8244 2.9656-2.2758 2.2757-.9141-.4345-2.0033.0167-2.3425.9703-.5384 1.5142-2.67989 1.5142-3.21831 0-.33914-.9536-1.4284-1.4048-2.34247-.9703-1.45148.6899-2.96571-.8243-2.27575-2.2757.43449-.9141-.01669-2.0034-.97028-2.3425-1.51422-.5384-1.51422-2.67994.00001-3.21836.95358-.33914 1.40476-1.42841.97027-2.34248-.68996-1.45148.82427-2.9657 2.27575-2.27575.91407.4345 2.00333-.01669 2.34247-.97026z" clipRule="evenodd" />
+        </g>
+      </svg>
+      <span className="paygrix-footer-settings-label">{children}</span>
+    </>
+  );
+
+  return external ? (
+    <a className="paygrix-footer-settings-btn" href={href} target="_blank" rel="noopener noreferrer">{content}</a>
+  ) : (
+    <Link className="paygrix-footer-settings-btn" href={href}>{content}</Link>
+  );
+}
+
 export default function LandingPage() {
   return (
     <main className="paygrix-cinema min-h-screen overflow-hidden bg-[#050812] text-white selection:bg-cyan-300/25">
@@ -188,8 +210,8 @@ export default function LandingPage() {
       <footer className="relative z-10 border-t border-white/[0.08] bg-[#04060d]">
         <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_.7fr_.7fr] lg:px-12">
           <div><Link href="/" className="inline-flex items-center gap-3"><span className="relative h-9 w-9 overflow-hidden rounded-xl border border-white/10 bg-white/[0.06]"><Image src="/paygrid-logo.png" alt="" fill sizes="36px" className="object-contain p-1" /></span><span className="text-lg font-semibold">PayGrix</span></Link><p className="mt-4 max-w-sm text-sm leading-6 text-white/40">Non-custodial stablecoin payments, payroll, swaps and cross-chain transfers across supported networks.</p><div className="mt-5 flex gap-4 text-sm text-white/45"><a href="https://x.com/janmd07" target="_blank" rel="noopener noreferrer" className="hover:text-white">X / Updates</a><a href="https://github.com/janmd07/PayGrix" target="_blank" rel="noopener noreferrer" className="hover:text-white">GitHub</a></div></div>
-          <div><p className="text-xs font-semibold tracking-[.18em] text-white/70">PRODUCT</p><ul className="mt-4 space-y-3 text-sm text-white/40"><li><Link href="/pay" className="hover:text-white">Pay</Link></li><li><Link href="/payroll" className="hover:text-white">Payroll</Link></li><li><Link href="/swap" className="hover:text-white">Swap</Link></li><li><Link href="/bridge" className="hover:text-white">Bridge</Link></li><li><Link href="/lending" className="hover:text-white">Lending</Link></li></ul></div>
-          <div><p className="text-xs font-semibold tracking-[.18em] text-white/70">RESOURCES</p><ul className="mt-4 space-y-3 text-sm text-white/40"><li><a href="https://explorer.arc.io" target="_blank" rel="noopener noreferrer" className="hover:text-white">Arc Explorer</a></li><li><Link href="/terms" className="hover:text-white">Terms of Service</Link></li><li><Link href="/privacy" className="hover:text-white">Privacy Policy</Link></li><li><Link href="/settings" className="hover:text-white">Settings</Link></li></ul></div>
+          <div><p className="text-xs font-semibold tracking-[.18em] text-white/70">PRODUCT</p><ul className="mt-4 flex flex-col items-start gap-3"><li><FooterSettingsButton href="/pay">Pay</FooterSettingsButton></li><li><FooterSettingsButton href="/payroll">Payroll</FooterSettingsButton></li><li><FooterSettingsButton href="/swap">Swap</FooterSettingsButton></li><li><FooterSettingsButton href="/bridge">Bridge</FooterSettingsButton></li><li><FooterSettingsButton href="/lending">Lending</FooterSettingsButton></li></ul></div>
+          <div><p className="text-xs font-semibold tracking-[.18em] text-white/70">RESOURCES</p><ul className="mt-4 flex flex-col items-start gap-3"><li><FooterSettingsButton href="https://explorer.arc.io" external>Arc Explorer</FooterSettingsButton></li><li><FooterSettingsButton href="/terms">Terms of Service</FooterSettingsButton></li><li><FooterSettingsButton href="/privacy">Privacy Policy</FooterSettingsButton></li><li><FooterSettingsButton href="/settings">Settings</FooterSettingsButton></li></ul></div>
         </div>
         <div className="mx-auto flex max-w-[1440px] flex-col gap-3 border-t border-white/[0.07] px-6 py-6 text-xs text-white/30 sm:flex-row sm:justify-between lg:px-12"><span>© {new Date().getFullYear()} PayGrix. All rights reserved.</span><span>Built for stablecoin operations.</span></div>
       </footer>
