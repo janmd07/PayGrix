@@ -2046,3 +2046,69 @@ a[target="_blank"]:hover button {
 @media(prefers-reduced-motion:reduce) {
   .paygrix-infra-core-orbit,.paygrix-infra-connector span { animation:none!important; }
 }
+
+
+/* From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/smart-liger-5
+   MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati)
+   PayGrix adaptation: blue/cyan/purple palette; social controls intentionally omitted. */
+.paygrix-uiverse-hero-wrap { isolation:isolate;display:flex;align-items:center;justify-content:center;perspective:1100px; }
+.paygrix-uiverse-hero-card { --pgx-cyan:#52d8f4;--pgx-blue:#347cff;--pgx-violet:#8a55ff;position:relative;width:100%;max-width:720px;min-height:470px;border:1px solid rgba(147,202,255,.25);border-radius:32px;background:linear-gradient(135deg,#0b2035 0%,#091426 48%,#17112f 100%);box-shadow:0 36px 90px rgba(0,0,0,.42),0 18px 55px rgba(47,126,255,.13),inset 0 1px 0 rgba(255,255,255,.12);transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .55s ease;overflow:hidden; }
+.paygrix-uiverse-hero-card:before { content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 86% 12%,rgba(64,154,255,.23),transparent 42%),radial-gradient(ellipse at 8% 92%,rgba(35,209,231,.14),transparent 44%),linear-gradient(120deg,rgba(255,255,255,.045),transparent 42%,rgba(145,91,255,.09)); }
+.paygrix-uiverse-hero-card:after { content:"";position:absolute;inset:1px;border:1px solid rgba(255,255,255,.045);border-radius:31px;pointer-events:none; }
+.paygrix-uiverse-hero-glass { position:absolute;inset:9px;border-radius:27px;border-top-right-radius:180px;background:linear-gradient(145deg,rgba(119,205,255,.105),rgba(255,255,255,.018) 48%,rgba(151,113,255,.075));border-left:1px solid rgba(181,230,255,.2);border-bottom:1px solid rgba(181,230,255,.13);backdrop-filter:blur(9px);transform:translate3d(0,0,18px);pointer-events:none; }
+.paygrix-uiverse-hero-logo { position:absolute;top:0;right:0;width:270px;height:270px;transform-style:preserve-3d;z-index:2; }
+.paygrix-uiverse-hero-circle { position:absolute;top:0;right:0;display:block;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,rgba(74,205,255,.18),rgba(115,91,255,.12));border:1px solid rgba(163,218,255,.14);box-shadow:0 12px 35px rgba(0,0,0,.15);backdrop-filter:blur(7px);transition:transform .55s ease,border-color .55s ease; }
+.paygrix-uiverse-hero-circle-1 { width:230px;top:10px;right:10px;transform:translate3d(0,0,12px); }
+.paygrix-uiverse-hero-circle-2 { width:190px;top:18px;right:18px;transform:translate3d(0,0,28px);background:rgba(66,166,255,.12); }
+.paygrix-uiverse-hero-circle-3 { width:150px;top:28px;right:28px;transform:translate3d(0,0,44px);background:rgba(91,117,255,.14); }
+.paygrix-uiverse-hero-circle-4 { width:110px;top:38px;right:38px;transform:translate3d(0,0,60px);background:rgba(130,91,255,.16); }
+.paygrix-uiverse-hero-circle-5 { width:72px;height:72px;top:57px;right:57px;display:grid;place-items:center;transform:translate3d(0,0,78px);background:linear-gradient(145deg,rgba(45,145,255,.42),rgba(132,73,255,.34));border-color:rgba(173,220,255,.3);box-shadow:0 0 32px rgba(63,161,255,.22); }
+.paygrix-uiverse-hero-content { position:relative;z-index:3;max-width:590px;padding:70px 48px 122px;transform:translate3d(0,0,34px); }
+.paygrix-uiverse-hero-kicker { display:inline-flex;align-items:center;gap:9px;color:rgba(147,229,255,.86);font-size:9px;font-weight:700;letter-spacing:.2em; }
+.paygrix-uiverse-hero-kicker i,.paygrix-uiverse-hero-bottom>span:first-child i { width:6px;height:6px;border-radius:50%;background:#65e6e6;box-shadow:0 0 13px rgba(101,230,230,.9); }
+.paygrix-uiverse-hero-title { display:block;margin-top:24px;color:#f7fbff;font-size:clamp(2.7rem,5vw,4.5rem);font-weight:650;line-height:.98;letter-spacing:-.065em;text-shadow:0 8px 30px rgba(0,0,0,.18); }
+.paygrix-uiverse-hero-title span { background:linear-gradient(95deg,#75dfff 5%,#718eff 54%,#b27bff 100%);background-clip:text;-webkit-background-clip:text;color:transparent; }
+.paygrix-uiverse-hero-description { display:block;max-width:440px;margin-top:18px;color:rgba(211,226,246,.68);font-size:13px;line-height:1.8; }
+.paygrix-uiverse-hero-networks { display:flex;gap:12px;margin-top:28px;max-width:500px; }
+.paygrix-uiverse-hero-network { display:flex;align-items:center;gap:10px;min-width:0;flex:1;padding:12px 13px;border:1px solid rgba(126,198,246,.2);border-radius:15px;background:linear-gradient(135deg,rgba(30,73,105,.55),rgba(8,20,39,.72));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 25px rgba(0,0,0,.12); }
+.paygrix-uiverse-hero-network-base { border-color:rgba(137,143,255,.24);background:linear-gradient(135deg,rgba(47,54,113,.48),rgba(12,18,42,.75)); }
+.paygrix-uiverse-hero-network img { flex:none;width:34px;height:34px;object-fit:contain;padding:4px;border-radius:10px;background:rgba(255,255,255,.08); }
+.paygrix-uiverse-hero-network span { display:block;min-width:0; }
+.paygrix-uiverse-hero-network strong,.paygrix-uiverse-hero-network small { display:block;white-space:nowrap; }
+.paygrix-uiverse-hero-network strong { color:rgba(246,251,255,.94);font-size:9px;letter-spacing:.1em; }
+.paygrix-uiverse-hero-network small { margin-top:5px;color:rgba(183,207,234,.55);font-size:7px;letter-spacing:.09em; }
+.paygrix-uiverse-hero-network>i { width:6px;height:6px;flex:none;margin-left:auto;border-radius:50%;background:#65e6d0;box-shadow:0 0 12px rgba(101,230,208,.7); }
+.paygrix-uiverse-hero-bottom { position:absolute;z-index:4;right:34px;bottom:27px;left:34px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:17px;border-top:1px solid rgba(170,207,241,.13);transform:translate3d(0,0,36px); }
+.paygrix-uiverse-hero-bottom>span { display:flex;align-items:center;gap:9px;color:rgba(180,207,235,.48);font-size:7px;font-weight:700;letter-spacing:.15em; }
+.paygrix-uiverse-hero-bottom>span:last-child { gap:8px;color:rgba(199,216,244,.58); }
+.paygrix-uiverse-hero-bottom b { width:20px;height:1px;background:linear-gradient(90deg,rgba(82,216,244,.7),rgba(138,85,255,.75)); }
+.paygrix-uiverse-hero-wrap:hover .paygrix-uiverse-hero-card { transform:rotate3d(1,1,0,7deg) translateY(-5px);box-shadow:0 48px 100px rgba(0,0,0,.48),0 22px 65px rgba(47,126,255,.19),inset 0 1px 0 rgba(255,255,255,.15); }
+.paygrix-uiverse-hero-wrap:hover .paygrix-uiverse-hero-circle-2 { transform:translate3d(0,0,42px); }
+.paygrix-uiverse-hero-wrap:hover .paygrix-uiverse-hero-circle-3 { transform:translate3d(0,0,62px); }
+.paygrix-uiverse-hero-wrap:hover .paygrix-uiverse-hero-circle-4 { transform:translate3d(0,0,82px); }
+.paygrix-uiverse-hero-wrap:hover .paygrix-uiverse-hero-circle-5 { transform:translate3d(0,0,102px); }
+@media(max-width:767px) {
+  .paygrix-uiverse-hero-wrap { height:440px;margin-top:10px; }
+  .paygrix-uiverse-hero-card { min-height:390px;border-radius:25px; }
+  .paygrix-uiverse-hero-glass { border-radius:20px;border-top-right-radius:125px; }
+  .paygrix-uiverse-hero-logo { width:175px;height:175px; }
+  .paygrix-uiverse-hero-circle-1 { width:150px; }
+  .paygrix-uiverse-hero-circle-2 { width:125px; }
+  .paygrix-uiverse-hero-circle-3 { width:100px; }
+  .paygrix-uiverse-hero-circle-4 { width:75px; }
+  .paygrix-uiverse-hero-circle-5 { width:52px;height:52px;top:49px;right:49px; }
+  .paygrix-uiverse-hero-content { padding:54px 22px 112px; }
+  .paygrix-uiverse-hero-title { margin-top:18px;font-size:clamp(2.35rem,10vw,3.5rem); }
+  .paygrix-uiverse-hero-description { max-width:330px;font-size:11px; }
+  .paygrix-uiverse-hero-networks { gap:7px;margin-top:20px; }
+  .paygrix-uiverse-hero-network { gap:7px;padding:9px 7px;border-radius:12px; }
+  .paygrix-uiverse-hero-network img { width:28px;height:28px; }
+  .paygrix-uiverse-hero-network strong { font-size:7px;letter-spacing:.04em; }
+  .paygrix-uiverse-hero-network small { font-size:5px;letter-spacing:.03em; }
+  .paygrix-uiverse-hero-bottom { right:18px;bottom:20px;left:18px; }
+  .paygrix-uiverse-hero-bottom>span { font-size:5px;letter-spacing:.08em; }
+  .paygrix-uiverse-hero-bottom b { width:9px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .paygrix-uiverse-hero-card,.paygrix-uiverse-hero-circle { transition:none!important; }
+}
