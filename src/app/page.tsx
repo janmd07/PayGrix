@@ -175,13 +175,26 @@ export default function LandingPage() {
           <div><p className="text-[10px] font-semibold tracking-[.25em] text-cyan-300">THE PAYGRIX PLATFORM</p><h2 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-.055em] sm:text-6xl">Everything moves.<br /><span className="text-white/40">Nothing feels complicated.</span></h2></div>
           <p className="max-w-md text-sm leading-7 text-white/50 lg:justify-self-end">A connected set of stablecoin tools for teams and individuals. Move value, coordinate payouts and access liquidity across supported networks.</p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {/* From Uiverse.io by Daniel1227k - https://uiverse.io/Daniel1227k/moody-newt-4
+            MIT License, Copyright (c) Daniel1227k (L-Danny) */}
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {capabilities.map((item) => (
-            <Link key={item.number} href={item.href} className="cinema-feature group flex min-h-[290px] flex-col rounded-2xl p-7">
-              <div className="flex items-center justify-between"><span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05] text-cyan-200"><item.icon className="h-5 w-5" /></span><span className="text-xs tracking-[.2em] text-white/25">{item.number}</span></div>
-              <h3 className="mt-10 text-xl font-semibold tracking-tight">{item.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-white/45">{item.description}</p>
-              <div className="mt-auto flex items-center justify-between pt-7"><span className="text-[9px] font-semibold tracking-[.18em] text-cyan-200/65">{item.detail}</span><ArrowUpRight className="h-4 w-4 text-white/35 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-cyan-200" /></div>
+            <Link key={item.number} href={item.href} className="paygrix-moody-card group relative flex min-h-[290px] flex-col rounded-2xl p-[7px]">
+              <b className="paygrix-moody-card-inner" aria-hidden="true" />
+              <div className="paygrix-moody-card-content relative z-[3] flex min-h-[276px] flex-col rounded-[13px] p-6">
+                <div className="flex items-center justify-between">
+                  <span className="paygrix-moody-icon flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05] text-cyan-100">
+                    <item.icon className="h-5 w-5" />
+                  </span>
+                  <span className="text-xs tracking-[.2em] text-white/40">{item.number}</span>
+                </div>
+                <h3 className="mt-9 text-xl font-semibold tracking-tight text-white">{item.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-white/65">{item.description}</p>
+                <div className="mt-auto flex items-center justify-between pt-7">
+                  <span className="text-[9px] font-semibold tracking-[.18em] text-cyan-100/80">{item.detail}</span>
+                  <ArrowUpRight className="h-4 w-4 text-white/60 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-white" />
+                </div>
+              </div>
             </Link>
           ))}
         </div>
