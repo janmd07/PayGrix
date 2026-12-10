@@ -1758,3 +1758,152 @@ a[target="_blank"]:hover button {
   .paygrix-uiverse-network-info,
   .paygrix-uiverse-network-arrow { transition:none!important; }
 }
+
+
+/* From Uiverse.io by MuhammadHasann - https://uiverse.io/MuhammadHasann/fast-badger-70
+   MIT License, Copyright (c) MuhammadHasann (Muhammad Hasan) */
+.paygrix-cta-feature-card {
+  --paygrix-feature-white: #fff;
+  --paygrix-feature-muted: rgba(226,232,240,.72);
+  --paygrix-feature-line: rgba(255,255,255,.12);
+  --paygrix-feature-accent: #a78bfa;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(100%, 390px);
+  padding: 1.35rem;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid rgba(192,174,255,.2);
+  border-radius: 1.15rem;
+  background-color: #090d1b;
+  background-image:
+    radial-gradient(at 88% 8%, rgba(79,70,229,.2) 0, transparent 55%),
+    radial-gradient(at 0% 85%, rgba(124,58,237,.23) 0, transparent 58%),
+    radial-gradient(at 100% 100%, rgba(14,165,233,.14) 0, transparent 55%),
+    linear-gradient(145deg, rgba(18,25,48,.98), rgba(5,8,19,.98));
+  box-shadow: inset 0 -12px 28px rgba(255,255,255,.055), 0 22px 65px rgba(0,0,0,.3);
+  transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+}
+.paygrix-cta-feature-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(167,139,250,.48);
+  box-shadow: inset 0 -12px 28px rgba(255,255,255,.07), 0 28px 75px rgba(0,0,0,.38), 0 0 34px rgba(124,58,237,.12);
+}
+.paygrix-cta-feature-border {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.paygrix-cta-feature-border::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 180%;
+  height: 11rem;
+  transform: translate(-50%,-50%);
+  background: linear-gradient(90deg, transparent, rgba(167,139,250,.0) 24%, rgba(167,139,250,.7) 48%, rgba(103,232,249,.48) 53%, transparent 78%);
+  animation: paygrix-cta-feature-rotate 8s linear infinite;
+  opacity: .32;
+}
+.paygrix-cta-feature-heading,
+.paygrix-cta-feature-line,
+.paygrix-cta-feature-list,
+.paygrix-cta-feature-button { position: relative; z-index: 1; }
+.paygrix-cta-feature-title {
+  display: block;
+  color: var(--paygrix-feature-white);
+  font-size: 1.08rem;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+.paygrix-cta-feature-description {
+  width: 100%;
+  max-width: 310px;
+  margin: .45rem 0 0;
+  color: var(--paygrix-feature-muted);
+  font-size: .75rem;
+  line-height: 1.65;
+}
+.paygrix-cta-feature-line {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: linear-gradient(90deg, rgba(167,139,250,.4), var(--paygrix-feature-line), transparent);
+}
+.paygrix-cta-feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.paygrix-cta-feature-list li {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  color: rgba(245,247,255,.9);
+  font-size: .78rem;
+  line-height: 1.45;
+}
+.paygrix-cta-feature-check {
+  display: inline-flex;
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 1.15rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(196,181,253,.28);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #8b5cf6, #5b35c8);
+  color: #fff;
+  box-shadow: 0 0 15px rgba(139,92,246,.25);
+}
+.paygrix-cta-feature-button {
+  display: inline-flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  padding: .65rem 1rem;
+  border: 1px solid rgba(221,214,254,.18);
+  border-radius: 9999px;
+  background: linear-gradient(100deg, #6545dc, #8b5cf6 55%, #5b67e8);
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 650;
+  text-decoration: none;
+  box-shadow: inset 0 -2px 16px rgba(255,255,255,.16), 0 8px 24px rgba(99,102,241,.2);
+  transition: filter .25s ease, transform .25s ease, box-shadow .25s ease;
+}
+.paygrix-cta-feature-button:hover {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+  box-shadow: inset 0 -2px 16px rgba(255,255,255,.2), 0 12px 30px rgba(99,102,241,.3);
+}
+.paygrix-cta-feature-button:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 4px;
+}
+@keyframes paygrix-cta-feature-rotate {
+  from { transform: translate(-50%,-50%) rotate(0deg); }
+  to { transform: translate(-50%,-50%) rotate(360deg); }
+}
+@media (max-width: 639px) {
+  .paygrix-cta-feature-card { padding: 1.15rem; }
+  .paygrix-cta-feature-list li { font-size: .74rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paygrix-cta-feature-card,
+  .paygrix-cta-feature-button { transition: none !important; }
+  .paygrix-cta-feature-border::before { animation: none !important; }
+}
