@@ -115,46 +115,43 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Hero visual only: premium infrastructure-style network visualization */}
-        <div className="cinema-scene paygrix-infrastructure-scene relative mx-auto h-[540px] w-full max-w-[760px] lg:h-[680px]" aria-label="PayGrix infrastructure connecting Arc and Base mainnets">
-          <div className="paygrix-infra-ambient" aria-hidden="true" />
-          <div className="paygrix-infra-grid" aria-hidden="true" />
-          <div className="paygrix-infra-frame">
-            <div className="paygrix-infra-topline">
-              <span className="paygrix-infra-live"><i /> LIVE NETWORK ROUTING</span>
-              <span>PAYGRIX / ECOSYSTEM 01</span>
+        {/* From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/smart-liger-5
+            MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati)
+            Adapted for PayGrix: original social buttons removed; existing network branding retained. */}
+        <div className="paygrix-uiverse-hero-wrap relative mx-auto h-[540px] w-full max-w-[760px] lg:h-[680px]" aria-label="PayGrix connects Arc and Base networks">
+          <div className="paygrix-uiverse-hero-card">
+            <div className="paygrix-uiverse-hero-logo" aria-hidden="true">
+              <span className="paygrix-uiverse-hero-circle paygrix-uiverse-hero-circle-1" />
+              <span className="paygrix-uiverse-hero-circle paygrix-uiverse-hero-circle-2" />
+              <span className="paygrix-uiverse-hero-circle paygrix-uiverse-hero-circle-3" />
+              <span className="paygrix-uiverse-hero-circle paygrix-uiverse-hero-circle-4" />
+              <span className="paygrix-uiverse-hero-circle paygrix-uiverse-hero-circle-5">
+                <Image src="/paygrid-logo.png" alt="" fill sizes="58px" className="object-contain p-2" priority />
+              </span>
             </div>
-            <div className="paygrix-infra-map">
-              <div className="paygrix-infra-connector paygrix-infra-connector-a" aria-hidden="true"><span /></div>
-              <div className="paygrix-infra-connector paygrix-infra-connector-b" aria-hidden="true"><span /></div>
-              <div className="paygrix-infra-network paygrix-infra-arc">
-                <div className="paygrix-infra-network-head">
-                  <Image src="/chains/arc.png" alt="Arc" width={46} height={46} className="paygrix-infra-logo" />
-                  <div><strong>ARC NETWORK</strong><small>PAYMENTS · PAYROLL</small></div>
+            <div className="paygrix-uiverse-hero-glass" aria-hidden="true" />
+            <div className="paygrix-uiverse-hero-content">
+              <span className="paygrix-uiverse-hero-kicker"><i /> LIVE NETWORK ROUTING</span>
+              <span className="paygrix-uiverse-hero-title">One workspace.<br /><span>Two networks.</span></span>
+              <span className="paygrix-uiverse-hero-description">PayGrix connects stablecoin operations across Arc and Base Mainnets through one seamless settlement layer.</span>
+              <div className="paygrix-uiverse-hero-networks">
+                <div className="paygrix-uiverse-hero-network">
+                  <Image src="/chains/arc.png" alt="Arc logo" width={38} height={38} />
+                  <span><strong>ARC NETWORK</strong><small>PAYMENTS · PAYROLL</small></span>
+                  <i />
                 </div>
-                <div className="paygrix-infra-network-meta"><span className="paygrix-infra-status"><i /> MAINNET ACTIVE</span><span>01 / NETWORK</span></div>
-              </div>
-              <div className="paygrix-infra-core">
-                <div className="paygrix-infra-core-orbit paygrix-infra-core-orbit-one" />
-                <div className="paygrix-infra-core-orbit paygrix-infra-core-orbit-two" />
-                <div className="paygrix-infra-core-logo"><Image src="/paygrid-logo.png" alt="PayGrix" fill sizes="112px" className="object-contain" priority /></div>
-                <span className="paygrix-infra-core-name">PAYGRIX</span>
-                <span className="paygrix-infra-core-caption">SETTLEMENT LAYER</span>
-              </div>
-              <div className="paygrix-infra-network paygrix-infra-base">
-                <div className="paygrix-infra-network-head">
-                  <Image src="/chains/base.png" alt="Base" width={46} height={46} className="paygrix-infra-logo" />
-                  <div><strong>BASE NETWORK</strong><small>SWAPS · BRIDGE</small></div>
+                <div className="paygrix-uiverse-hero-network paygrix-uiverse-hero-network-base">
+                  <Image src="/chains/base.png" alt="Base logo" width={38} height={38} />
+                  <span><strong>BASE NETWORK</strong><small>SWAPS · BRIDGE</small></span>
+                  <i />
                 </div>
-                <div className="paygrix-infra-network-meta"><span className="paygrix-infra-status"><i /> MAINNET ACTIVE</span><span>02 / NETWORK</span></div>
               </div>
             </div>
-            <div className="paygrix-infra-bottom">
-              <div><span className="paygrix-infra-bottom-label">CONNECTED INFRASTRUCTURE</span><strong>One workspace. Two networks.</strong></div>
-              <div className="paygrix-infra-flow"><span>ARC</span><i /><span>PAYGRIX</span><i /><span>BASE</span></div>
+            <div className="paygrix-uiverse-hero-bottom">
+              <span><i /> NON-CUSTODIAL INFRASTRUCTURE</span>
+              <span>ARC <b /> PAYGRIX <b /> BASE</span>
             </div>
           </div>
-          <div className="paygrix-infra-footnote"><span>NON-CUSTODIAL BY DESIGN</span><span>ARC ↔ BASE MAINNETS</span></div>
         </div>
       </section>
 
