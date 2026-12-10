@@ -105,7 +105,7 @@ export default function LandingPage() {
             <Link href="/dashboard" className="cinema-primary inline-flex h-13 items-center gap-3 rounded-full px-7 py-4 text-sm font-semibold text-white">
               Enter PayGrix <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="#platform" className="inline-flex h-13 items-center gap-2 rounded-full border border-white/15 bg-white/[0.035] px-7 py-4 text-sm font-medium text-white/85 transition hover:border-white/35 hover:bg-white/[0.07]">
+            <Link href="#platform" className="paygrix-donate-btn">
               Discover the platform
             </Link>
           </div>
