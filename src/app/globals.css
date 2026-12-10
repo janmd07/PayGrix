@@ -1173,3 +1173,55 @@ a[target="_blank"]:hover button {
   .paygrix-space-btn, .paygrix-space-stars::before, .paygrix-space-stars::after,
   .paygrix-space-circle { animation: none !important; transition: none !important; }
 }
+
+
+/* From Uiverse.io by andrew-demchenk0 - https://uiverse.io/andrew-demchenk0/odd-squid-52
+   MIT License, Copyright (c) andrew-demchenk0 (A) */
+.paygrix-footer-settings-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  width: max-content;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: #5e41de33;
+  color: #5d41de;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.paygrix-footer-settings-label {
+  line-height: 20px;
+  font-family: sans-serif;
+  font-size: 13px;
+  letter-spacing: .35px;
+  color: #a99aff;
+  white-space: nowrap;
+}
+.paygrix-footer-settings-icon {
+  flex: 0 0 auto;
+  transition: transform .2s ease;
+}
+.paygrix-footer-settings-btn:hover {
+  background: #5e41de4d;
+  border-color: #5e41de40;
+  color: #d7ceff;
+}
+.paygrix-footer-settings-btn:hover .paygrix-footer-settings-icon {
+  animation: paygrix-footer-settings-spin 2s linear infinite;
+}
+.paygrix-footer-settings-btn:focus-visible {
+  outline: 2px solid #9b8aff;
+  outline-offset: 3px;
+}
+@keyframes paygrix-footer-settings-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paygrix-footer-settings-icon { animation: none !important; transition: none !important; }
+}
