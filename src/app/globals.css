@@ -1330,3 +1330,200 @@ a[target="_blank"]:hover button {
 @media (prefers-reduced-motion: reduce) {
   .paygrix-donate-btn { transition: linear; }
 }
+
+
+/* Premium Arc + Base network cards — scoped to the Networks section only */
+.network-showcase .network-card-premium {
+  isolation:isolate;
+  display:flex;
+  min-height:292px;
+  flex-direction:column;
+  padding:26px;
+  border:1px solid rgba(174,205,255,.16);
+  border-radius:24px;
+  background:
+    linear-gradient(145deg,rgba(16,29,52,.94),rgba(7,12,25,.97)) padding-box,
+    linear-gradient(135deg,rgba(111,218,255,.34),rgba(115,132,255,.13) 48%,rgba(255,255,255,.07)) border-box;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 22px 55px rgba(0,0,0,.22);
+  backdrop-filter:blur(18px);
+  transition:transform .4s ease,border-color .4s ease,box-shadow .4s ease;
+}
+.network-showcase .network-card-premium:before {
+  content:"";
+  position:absolute;
+  inset:1px;
+  z-index:0;
+  border-radius:23px;
+  pointer-events:none;
+  background:linear-gradient(145deg,rgba(255,255,255,.045),transparent 38%,rgba(255,255,255,.012));
+}
+.network-showcase .network-card-premium:after {
+  content:"";
+  position:absolute;
+  z-index:0;
+  width:245px;
+  height:245px;
+  top:-125px;
+  right:-95px;
+  border-radius:50%;
+  opacity:.9;
+  filter:blur(5px);
+  pointer-events:none;
+  background:radial-gradient(circle,rgba(54,205,236,.22),rgba(54,205,236,.045) 42%,transparent 72%);
+  transition:opacity .4s ease,transform .5s ease;
+}
+.network-showcase .network-panel-base.network-card-premium:after {
+  background:radial-gradient(circle,rgba(91,119,255,.27),rgba(91,119,255,.05) 44%,transparent 72%);
+}
+.network-showcase .network-card-premium:hover {
+  transform:translateY(-7px);
+  border-color:rgba(150,216,255,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 30px 70px rgba(0,0,0,.32),0 0 38px rgba(67,158,255,.08);
+}
+.network-showcase .network-card-premium:hover:after {
+  opacity:1;
+  transform:scale(1.16);
+}
+.network-card-topline,.network-card-copy,.network-card-divider,.network-card-bottom {
+  position:relative;
+  z-index:1;
+}
+.network-card-topline {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.network-logo-frame {
+  display:grid;
+  width:68px;
+  height:68px;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid rgba(180,220,255,.2);
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.035));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 10px 28px rgba(0,0,0,.2);
+  transition:transform .4s ease,box-shadow .4s ease;
+}
+.network-panel-base .network-logo-frame {
+  border-color:rgba(153,171,255,.23);
+  background:linear-gradient(145deg,rgba(112,137,255,.16),rgba(255,255,255,.035));
+}
+.network-card-premium:hover .network-logo-frame {
+  transform:translateY(-2px) scale(1.04);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 12px 32px rgba(40,151,220,.18);
+}
+.network-logo-image {
+  width:48px;
+  height:48px;
+  object-fit:contain;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.24));
+}
+.network-card-index {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  color:rgba(205,222,245,.4);
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.2em;
+}
+.network-card-index b {
+  display:grid;
+  width:29px;
+  height:29px;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;
+  background:rgba(255,255,255,.035);
+  color:rgba(226,239,255,.72);
+  font-size:10px;
+  letter-spacing:.08em;
+}
+.network-card-copy { margin-top:27px; }
+.network-card-kicker {
+  margin:0 0 8px;
+  color:rgba(130,220,239,.7);
+  font-size:8px;
+  font-weight:700;
+  letter-spacing:.23em;
+}
+.network-panel-base .network-card-kicker { color:rgba(158,177,255,.76); }
+.network-card-copy h3 {
+  margin:0;
+  color:#f4f8ff;
+  font-size:32px;
+  font-weight:650;
+  line-height:1.05;
+  letter-spacing:-.055em;
+}
+.network-card-products {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin:12px 0 0;
+  color:rgba(216,228,246,.56);
+  font-size:12px;
+  line-height:1.5;
+}
+.network-card-products i {
+  width:3px;
+  height:3px;
+  flex:0 0 3px;
+  border-radius:50%;
+  background:rgba(115,220,239,.72);
+  box-shadow:0 0 8px rgba(115,220,239,.45);
+}
+.network-panel-base .network-card-products i {
+  background:rgba(145,164,255,.8);
+  box-shadow:0 0 8px rgba(145,164,255,.45);
+}
+.network-card-divider {
+  height:1px;
+  margin-top:auto;
+  margin-bottom:15px;
+  background:linear-gradient(90deg,rgba(95,215,239,.42),rgba(120,151,255,.13),transparent);
+}
+.network-panel-base .network-card-divider {
+  background:linear-gradient(90deg,rgba(113,145,255,.48),rgba(144,115,255,.14),transparent);
+}
+.network-card-bottom {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.network-card-mainnet {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:rgba(220,234,250,.7);
+  font-size:11px;
+  font-weight:500;
+}
+.network-card-mainnet i {
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#65e8c0;
+  box-shadow:0 0 10px rgba(101,232,192,.75);
+}
+.network-card-chain {
+  color:rgba(180,204,236,.32);
+  font-size:8px;
+  font-weight:700;
+  letter-spacing:.15em;
+}
+@media(max-width:639px) {
+  .network-showcase .network-card-premium { min-height:270px;padding:22px;border-radius:21px; }
+  .network-logo-frame { width:60px;height:60px;border-radius:17px; }
+  .network-logo-image { width:43px;height:43px; }
+  .network-card-copy h3 { font-size:29px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .network-showcase .network-card-premium,
+  .network-card-premium:after,
+  .network-logo-frame { transition:none!important; }
+}
