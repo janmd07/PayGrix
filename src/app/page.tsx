@@ -203,43 +203,61 @@ export default function LandingPage() {
       <section id="networks" className="relative z-10 overflow-hidden border-y border-white/[0.08] bg-white/[0.018]">
         <div className="mx-auto grid max-w-[1440px] gap-14 px-6 py-28 lg:grid-cols-[.8fr_1.2fr] lg:items-center lg:px-12 lg:py-32">
           <div><p className="text-[10px] font-semibold tracking-[.25em] text-cyan-300">CONNECTED BY DESIGN</p><h2 className="mt-5 text-4xl font-semibold leading-tight tracking-[-.05em] sm:text-5xl">Two networks.<br /><span className="text-white/40">One experience.</span></h2><p className="mt-6 max-w-md text-sm leading-7 text-white/50">PayGrix connects selected stablecoin operations across Arc and Base Mainnets, with each product available on its supported network.</p></div>
-          <div className="network-showcase grid gap-5 sm:grid-cols-2">
-            <div className="network-panel network-panel-arc network-card-premium group">
-              <span className="network-card-aura" aria-hidden="true" />
-              <div className="network-card-topline">
-                <span className="network-logo-frame">
-                  <Image src="/chains/arc.png" alt="Arc network logo" width={58} height={58} className="network-logo-image" />
-                </span>
-                <span className="network-card-index">ECOSYSTEM <b>01</b></span>
+          {/* From Uiverse.io by monkey_8812 - https://uiverse.io/monkey_8812/curly-moth-56
+              MIT License, Copyright (c) monkey_8812 (Monkey Z) */}
+          <div className="network-showcase paygrix-uiverse-network-grid grid gap-5 sm:grid-cols-2">
+            <div className="paygrix-uiverse-network-card paygrix-uiverse-network-arc">
+              <div className="paygrix-uiverse-network-backdrop" aria-hidden="true">
+                <div className="paygrix-uiverse-network-backdrop-inner" />
               </div>
-              <div className="network-card-copy">
-                <p className="network-card-kicker">SUPPORTED NETWORK</p>
-                <h3>Arc</h3>
-                <p className="network-card-products">Payments <i /> Payroll <i /> Swap <i /> Bridge</p>
+              <div className="paygrix-uiverse-network-glass" aria-hidden="true">
+                <div className="paygrix-uiverse-network-orb" />
               </div>
-              <div className="network-card-divider" />
-              <div className="network-card-bottom">
-                <span className="network-card-mainnet"><i /> Arc Mainnet</span>
-                <span className="network-card-chain">ARC ECOSYSTEM</span>
+              <Image src="/chains/arc.png" alt="Arc network logo" width={104} height={104} className="paygrix-uiverse-network-logo" />
+              <div className="paygrix-uiverse-network-content">
+                <div className="paygrix-uiverse-network-info">
+                  <p className="paygrix-uiverse-network-title">Arc</p>
+                  <span className="paygrix-uiverse-network-subtitle">Supported network</span>
+                  <p className="paygrix-uiverse-network-services">Payments · Payroll<br />Swap · Bridge</p>
+                  <div className="paygrix-uiverse-network-year">Arc Mainnet</div>
+                </div>
+                <div className="paygrix-uiverse-network-rail">
+                  <span>ECOSYSTEM</span>
+                  <strong>01</strong>
+                  <span>ARC</span>
+                  <span className="paygrix-uiverse-network-arrow" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="16" height="16">
+                      <path d="M4.646 2.146a.5.5 0 0 0 0 .708L7.793 6 4.646 9.146a.5.5 0 1 0 .708.708l3.5-3.5a.5.5 0 0 0 0-.708l-3.5-3.5a.5.5 0 0 0-.708 0z" fill="currentColor" />
+                    </svg>
+                  </span>
+                </div>
               </div>
             </div>
-            <div className="network-panel network-panel-base network-card-premium group">
-              <span className="network-card-aura" aria-hidden="true" />
-              <div className="network-card-topline">
-                <span className="network-logo-frame">
-                  <Image src="/chains/base.png" alt="Base network logo" width={58} height={58} className="network-logo-image" />
-                </span>
-                <span className="network-card-index">ECOSYSTEM <b>02</b></span>
+            <div className="paygrix-uiverse-network-card paygrix-uiverse-network-base">
+              <div className="paygrix-uiverse-network-backdrop" aria-hidden="true">
+                <div className="paygrix-uiverse-network-backdrop-inner" />
               </div>
-              <div className="network-card-copy">
-                <p className="network-card-kicker">SUPPORTED NETWORK</p>
-                <h3>Base</h3>
-                <p className="network-card-products">Swap <i /> Bridge</p>
+              <div className="paygrix-uiverse-network-glass" aria-hidden="true">
+                <div className="paygrix-uiverse-network-orb" />
               </div>
-              <div className="network-card-divider" />
-              <div className="network-card-bottom">
-                <span className="network-card-mainnet"><i /> Base Mainnet</span>
-                <span className="network-card-chain">BASE ECOSYSTEM</span>
+              <Image src="/chains/base.png" alt="Base network logo" width={104} height={104} className="paygrix-uiverse-network-logo" />
+              <div className="paygrix-uiverse-network-content">
+                <div className="paygrix-uiverse-network-info">
+                  <p className="paygrix-uiverse-network-title">Base</p>
+                  <span className="paygrix-uiverse-network-subtitle">Supported network</span>
+                  <p className="paygrix-uiverse-network-services">Swap · Bridge</p>
+                  <div className="paygrix-uiverse-network-year">Base Mainnet</div>
+                </div>
+                <div className="paygrix-uiverse-network-rail">
+                  <span>ECOSYSTEM</span>
+                  <strong>02</strong>
+                  <span>BASE</span>
+                  <span className="paygrix-uiverse-network-arrow" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="16" height="16">
+                      <path d="M4.646 2.146a.5.5 0 0 0 0 .708L7.793 6 4.646 9.146a.5.5 0 1 0 .708.708l3.5-3.5a.5.5 0 0 0 0-.708l-3.5-3.5a.5.5 0 0 0-.708 0z" fill="currentColor" />
+                    </svg>
+                  </span>
+                </div>
               </div>
             </div>
           </div>
