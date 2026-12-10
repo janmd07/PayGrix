@@ -1975,3 +1975,74 @@ a[target="_blank"]:hover button {
     letter-spacing: .18em;
   }
 }
+
+
+/* Premium infrastructure visualization — scoped exclusively to the landing hero scene */
+.paygrix-infrastructure-scene { isolation:isolate; display:flex; align-items:center; justify-content:center; filter:none; perspective:none; }
+.paygrix-infra-ambient { position:absolute;inset:8% 3%;border-radius:32px;background:radial-gradient(ellipse at 50% 48%,rgba(41,130,190,.2),transparent 58%),radial-gradient(ellipse at 16% 30%,rgba(30,190,205,.12),transparent 42%),radial-gradient(ellipse at 85% 72%,rgba(100,78,205,.14),transparent 45%);filter:blur(24px); }
+.paygrix-infra-grid { position:absolute;inset:8% 2%;opacity:.24;background-image:linear-gradient(rgba(126,190,232,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(126,190,232,.08) 1px,transparent 1px);background-size:38px 38px;mask-image:radial-gradient(ellipse,black 20%,transparent 78%); }
+.paygrix-infra-frame { position:relative;z-index:2;width:100%;max-width:720px;min-height:440px;padding:22px 24px 18px;border:1px solid rgba(157,204,238,.2);border-radius:25px;background:linear-gradient(145deg,rgba(13,27,46,.88),rgba(5,12,25,.94) 56%,rgba(15,17,39,.9));box-shadow:0 34px 90px rgba(0,0,0,.4),0 0 55px rgba(43,143,206,.1),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(24px); }
+.paygrix-infra-frame:before { content:"";position:absolute;inset:1px;border-radius:24px;pointer-events:none;background:linear-gradient(120deg,rgba(113,214,244,.07),transparent 36% 70%,rgba(147,111,255,.07)); }
+.paygrix-infra-topline,.paygrix-infra-bottom { position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:14px; }
+.paygrix-infra-topline { padding-bottom:17px;border-bottom:1px solid rgba(161,198,228,.12);font-size:8px;letter-spacing:.17em;color:rgba(192,215,239,.42); }
+.paygrix-infra-live { display:flex;align-items:center;gap:8px;color:rgba(164,232,218,.8); }
+.paygrix-infra-live i,.paygrix-infra-status i { width:6px;height:6px;border-radius:50%;background:#6be2c0;box-shadow:0 0 12px rgba(107,226,192,.8); }
+.paygrix-infra-map { position:relative;display:grid;grid-template-columns:1fr 150px 1fr;align-items:center;gap:16px;min-height:300px;padding:28px 0; }
+.paygrix-infra-network { position:relative;z-index:3;min-width:0;padding:17px 15px 13px;border:1px solid rgba(151,198,229,.2);border-radius:17px;background:linear-gradient(145deg,rgba(22,48,70,.92),rgba(9,19,35,.96));box-shadow:0 18px 38px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.09); }
+.paygrix-infra-base { background:linear-gradient(145deg,rgba(32,43,83,.92),rgba(11,17,38,.96));border-color:rgba(153,160,255,.22); }
+.paygrix-infra-network-head { display:flex;align-items:center;gap:12px;min-height:56px; }
+.paygrix-infra-logo { flex:none;width:42px;height:42px;object-fit:contain;padding:5px;border:1px solid rgba(177,216,241,.17);border-radius:12px;background:rgba(255,255,255,.055); }
+.paygrix-infra-network-head strong,.paygrix-infra-network-head small { display:block; }
+.paygrix-infra-network-head strong { font-size:10px;letter-spacing:.12em;color:rgba(245,250,255,.95);white-space:nowrap; }
+.paygrix-infra-network-head small { margin-top:6px;font-size:7px;letter-spacing:.11em;color:rgba(190,211,235,.48);white-space:nowrap; }
+.paygrix-infra-network-meta { display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:19px;padding-top:11px;border-top:1px solid rgba(170,205,232,.12);font-size:6px;letter-spacing:.1em;color:rgba(177,201,225,.4);white-space:nowrap; }
+.paygrix-infra-status { display:flex;align-items:center;gap:6px;color:rgba(164,232,218,.76); }
+.paygrix-infra-status i { width:5px;height:5px; }
+.paygrix-infra-core { position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;width:142px;height:176px;margin:auto;border:1px solid rgba(133,207,244,.32);border-radius:22px;background:linear-gradient(145deg,rgba(25,61,88,.92),rgba(8,19,39,.98) 70%);box-shadow:0 0 0 5px rgba(69,166,215,.045),0 0 45px rgba(45,166,217,.2),inset 0 1px 0 rgba(255,255,255,.15); }
+.paygrix-infra-core:before { content:"";position:absolute;inset:7px;border:1px solid rgba(164,216,243,.1);border-radius:16px; }
+.paygrix-infra-core-orbit { position:absolute;width:116px;height:116px;border:1px solid rgba(97,209,239,.15);border-radius:50%;transform:rotate(-24deg) scaleY(.42); }
+.paygrix-infra-core-orbit-one { animation:paygrix-infra-scan 12s linear infinite; }
+.paygrix-infra-core-orbit-two { width:128px;height:128px;border-color:rgba(156,131,255,.17);transform:rotate(48deg) scaleY(.48);animation:paygrix-infra-scan 18s linear infinite reverse; }
+.paygrix-infra-core-logo { position:relative;width:68px;height:68px;filter:drop-shadow(0 0 16px rgba(86,190,255,.22)); }
+.paygrix-infra-core-name { margin-top:9px;font-size:10px;font-weight:700;letter-spacing:.24em;color:rgba(244,250,255,.92); }
+.paygrix-infra-core-caption { margin-top:5px;font-size:6px;letter-spacing:.17em;color:rgba(170,205,230,.48); }
+.paygrix-infra-connector { position:absolute;z-index:1;top:50%;height:1px;width:27%;background:linear-gradient(90deg,rgba(74,206,225,.05),rgba(82,201,230,.65),rgba(114,137,255,.1)); }
+.paygrix-infra-connector-a { left:20%;transform:translateY(-50%); }
+.paygrix-infra-connector-b { right:20%;transform:translateY(-50%) rotate(180deg); }
+.paygrix-infra-connector span { position:absolute;top:-2px;left:0;width:5px;height:5px;border-radius:50%;background:#9ceeff;box-shadow:0 0 12px 3px rgba(89,211,245,.6);animation:paygrix-infra-pulse 4s ease-in-out infinite; }
+.paygrix-infra-connector-b span { animation-delay:-2s; }
+.paygrix-infra-bottom { padding-top:16px;border-top:1px solid rgba(161,198,228,.12); }
+.paygrix-infra-bottom-label,.paygrix-infra-bottom strong { display:block; }
+.paygrix-infra-bottom-label { font-size:7px;letter-spacing:.17em;color:rgba(173,202,229,.43); }
+.paygrix-infra-bottom strong { margin-top:6px;font-size:12px;font-weight:500;letter-spacing:-.02em;color:rgba(236,246,255,.9); }
+.paygrix-infra-flow { display:flex;align-items:center;gap:9px;font-size:7px;font-weight:600;letter-spacing:.12em;color:rgba(190,214,239,.6); }
+.paygrix-infra-flow i { width:24px;height:1px;background:linear-gradient(90deg,rgba(82,208,224,.7),rgba(135,125,255,.7)); }
+.paygrix-infra-footnote { position:absolute;right:5%;bottom:5%;left:5%;display:flex;justify-content:space-between;font-size:7px;letter-spacing:.17em;color:rgba(166,200,229,.34); }
+@keyframes paygrix-infra-pulse { 0%,100%{transform:translateX(0);opacity:.3}50%{transform:translateX(90px);opacity:1} }
+@keyframes paygrix-infra-scan { to { rotate:360deg; } }
+@media(max-width:767px) {
+  .paygrix-infrastructure-scene { height:440px;margin-top:10px; }
+  .paygrix-infra-frame { min-height:350px;padding:15px 12px 13px;border-radius:19px; }
+  .paygrix-infra-map { grid-template-columns:1fr 94px 1fr;gap:7px;min-height:238px;padding:22px 0; }
+  .paygrix-infra-network { padding:12px 8px 10px;border-radius:13px; }
+  .paygrix-infra-network-head { flex-direction:column;align-items:flex-start;gap:8px; }
+  .paygrix-infra-logo { width:34px;height:34px; }
+  .paygrix-infra-network-head strong { font-size:8px;letter-spacing:.06em; }
+  .paygrix-infra-network-head small { font-size:6px;letter-spacing:.04em; }
+  .paygrix-infra-network-meta { flex-direction:column;align-items:flex-start;margin-top:12px;font-size:5px; }
+  .paygrix-infra-core { width:90px;height:132px;border-radius:17px; }
+  .paygrix-infra-core-orbit { width:76px;height:76px; }
+  .paygrix-infra-core-orbit-two { width:86px;height:86px; }
+  .paygrix-infra-core-logo { width:48px;height:48px; }
+  .paygrix-infra-core-name { font-size:8px; }
+  .paygrix-infra-core-caption { font-size:5px; }
+  .paygrix-infra-connector-a { left:18%;width:30%; }
+  .paygrix-infra-connector-b { right:18%;width:30%; }
+  .paygrix-infra-bottom strong { font-size:10px; }
+  .paygrix-infra-flow { gap:5px;font-size:6px; }
+  .paygrix-infra-flow i { width:10px; }
+  .paygrix-infra-footnote { bottom:2%;font-size:5px;letter-spacing:.1em; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .paygrix-infra-core-orbit,.paygrix-infra-connector span { animation:none!important; }
+}
