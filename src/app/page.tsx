@@ -115,48 +115,46 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="cinema-scene relative mx-auto h-[540px] w-full max-w-[760px] lg:h-[680px]" aria-label="Abstract cinematic visualization of stablecoin transfers between Arc and Base">
-          <div className="scene-aura" />
-          <div className="scene-earth-horizon" aria-hidden="true"><div className="earth-atmosphere" /><div className="earth-surface" /><div className="earth-city-lights" /></div>
-          <div className="scene-light-ribbon ribbon-cyan" aria-hidden="true" />
-          <div className="scene-light-ribbon ribbon-violet" aria-hidden="true" />
-          <div className="scene-orbit scene-orbit-one" />
-          <div className="scene-orbit scene-orbit-two" />
-          <div className="scene-orbit scene-orbit-three" />
-          <div className="scene-planet">
-            <div className="planet-core">
-              <div className="planet-ring" />
-              <div className="planet-ring planet-ring-two" />
-              <div className="planet-light" />
-              <div className="planet-brandmark" aria-label="PayGrix logo"><Image src="/paygrid-logo.png" alt="PayGrix" fill sizes="180px" className="object-contain" priority /></div>
-              <div className="planet-caption">PAYGRIX NETWORK</div>
+        {/* Hero visual only: premium infrastructure-style network visualization */}
+        <div className="cinema-scene paygrix-infrastructure-scene relative mx-auto h-[540px] w-full max-w-[760px] lg:h-[680px]" aria-label="PayGrix infrastructure connecting Arc and Base mainnets">
+          <div className="paygrix-infra-ambient" aria-hidden="true" />
+          <div className="paygrix-infra-grid" aria-hidden="true" />
+          <div className="paygrix-infra-frame">
+            <div className="paygrix-infra-topline">
+              <span className="paygrix-infra-live"><i /> LIVE NETWORK ROUTING</span>
+              <span>PAYGRIX / ECOSYSTEM 01</span>
+            </div>
+            <div className="paygrix-infra-map">
+              <div className="paygrix-infra-connector paygrix-infra-connector-a" aria-hidden="true"><span /></div>
+              <div className="paygrix-infra-connector paygrix-infra-connector-b" aria-hidden="true"><span /></div>
+              <div className="paygrix-infra-network paygrix-infra-arc">
+                <div className="paygrix-infra-network-head">
+                  <Image src="/chains/arc.png" alt="Arc" width={46} height={46} className="paygrix-infra-logo" />
+                  <div><strong>ARC NETWORK</strong><small>PAYMENTS · PAYROLL</small></div>
+                </div>
+                <div className="paygrix-infra-network-meta"><span className="paygrix-infra-status"><i /> MAINNET ACTIVE</span><span>01 / NETWORK</span></div>
+              </div>
+              <div className="paygrix-infra-core">
+                <div className="paygrix-infra-core-orbit paygrix-infra-core-orbit-one" />
+                <div className="paygrix-infra-core-orbit paygrix-infra-core-orbit-two" />
+                <div className="paygrix-infra-core-logo"><Image src="/paygrid-logo.png" alt="PayGrix" fill sizes="112px" className="object-contain" priority /></div>
+                <span className="paygrix-infra-core-name">PAYGRIX</span>
+                <span className="paygrix-infra-core-caption">SETTLEMENT LAYER</span>
+              </div>
+              <div className="paygrix-infra-network paygrix-infra-base">
+                <div className="paygrix-infra-network-head">
+                  <Image src="/chains/base.png" alt="Base" width={46} height={46} className="paygrix-infra-logo" />
+                  <div><strong>BASE NETWORK</strong><small>SWAPS · BRIDGE</small></div>
+                </div>
+                <div className="paygrix-infra-network-meta"><span className="paygrix-infra-status"><i /> MAINNET ACTIVE</span><span>02 / NETWORK</span></div>
+              </div>
+            </div>
+            <div className="paygrix-infra-bottom">
+              <div><span className="paygrix-infra-bottom-label">CONNECTED INFRASTRUCTURE</span><strong>One workspace. Two networks.</strong></div>
+              <div className="paygrix-infra-flow"><span>ARC</span><i /><span>PAYGRIX</span><i /><span>BASE</span></div>
             </div>
           </div>
-          <div className="scene-node scene-node-arc">
-            <span className="scene-node-symbol">A</span>
-            <span className="scene-node-copy"><strong>ARC NETWORK</strong><small>PAYMENTS &amp; PAYROLL</small></span>
-            <span className="scene-node-status"><i /> ARC MAINNET</span>
-          </div>
-          <div className="scene-node scene-node-base">
-            <span className="scene-node-symbol">B</span>
-            <span className="scene-node-copy"><strong>BASE NETWORK</strong><small>SWAPS &amp; BRIDGE</small></span>
-            <span className="scene-node-status"><i /> BASE MAINNET</span>
-          </div>
-          <div className="scene-token token-one"><span>＄</span></div>
-          <div className="scene-token token-two"><span>＄</span></div>
-          <div className="scene-token token-three"><span>＄</span></div>
-          <div className="scene-packet packet-one" />
-          <div className="scene-packet packet-two" />
-          <div className="scene-packet packet-three" />
-          <div className="scene-data-card data-card-top">
-            <span className="data-card-kicker">PAYGRIX NETWORK</span>
-            <span className="data-card-live"><i /> CONNECTED ECOSYSTEM</span>
-          </div>
-          <div className="scene-data-card data-card-bottom">
-            <span className="data-label">ONE CONNECTED ECOSYSTEM</span>
-            <div className="flex items-center gap-3"><span className="mini-network">A</span><span className="data-line" /><span className="mini-network mini-network-base">B</span><span className="data-card-caption">ARC ↔ BASE</span></div>
-          </div>
-          <div className="scene-vignette" />
+          <div className="paygrix-infra-footnote"><span>NON-CUSTODIAL BY DESIGN</span><span>ARC ↔ BASE MAINNETS</span></div>
         </div>
       </section>
 
