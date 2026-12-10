@@ -203,9 +203,45 @@ export default function LandingPage() {
       <section id="networks" className="relative z-10 overflow-hidden border-y border-white/[0.08] bg-white/[0.018]">
         <div className="mx-auto grid max-w-[1440px] gap-14 px-6 py-28 lg:grid-cols-[.8fr_1.2fr] lg:items-center lg:px-12 lg:py-32">
           <div><p className="text-[10px] font-semibold tracking-[.25em] text-cyan-300">CONNECTED BY DESIGN</p><h2 className="mt-5 text-4xl font-semibold leading-tight tracking-[-.05em] sm:text-5xl">Two networks.<br /><span className="text-white/40">One experience.</span></h2><p className="mt-6 max-w-md text-sm leading-7 text-white/50">PayGrix connects selected stablecoin operations across Arc and Base Mainnets, with each product available on its supported network.</p></div>
-          <div className="network-showcase grid gap-4 sm:grid-cols-2">
-            <div className="network-panel network-panel-arc"><div className="network-monogram">A</div><p className="mt-8 text-xs tracking-[.2em] text-cyan-200/70">ECOSYSTEM 01</p><h3 className="mt-2 text-3xl font-semibold">Arc</h3><p className="mt-3 text-sm text-white/45">Payments · Payroll · Swap · Bridge</p><div className="mt-8 h-px bg-gradient-to-r from-cyan-300/50 to-transparent" /><p className="mt-4 text-xs text-white/35">Arc Mainnet</p></div>
-            <div className="network-panel network-panel-base"><div className="network-monogram">B</div><p className="mt-8 text-xs tracking-[.2em] text-blue-200/70">ECOSYSTEM 02</p><h3 className="mt-2 text-3xl font-semibold">Base</h3><p className="mt-3 text-sm text-white/45">Swap · Bridge</p><div className="mt-8 h-px bg-gradient-to-r from-blue-300/50 to-transparent" /><p className="mt-4 text-xs text-white/35">Base Mainnet</p></div>
+          <div className="network-showcase grid gap-5 sm:grid-cols-2">
+            <div className="network-panel network-panel-arc network-card-premium group">
+              <span className="network-card-aura" aria-hidden="true" />
+              <div className="network-card-topline">
+                <span className="network-logo-frame">
+                  <Image src="/chains/arc.png" alt="Arc network logo" width={58} height={58} className="network-logo-image" />
+                </span>
+                <span className="network-card-index">ECOSYSTEM <b>01</b></span>
+              </div>
+              <div className="network-card-copy">
+                <p className="network-card-kicker">SUPPORTED NETWORK</p>
+                <h3>Arc</h3>
+                <p className="network-card-products">Payments <i /> Payroll <i /> Swap <i /> Bridge</p>
+              </div>
+              <div className="network-card-divider" />
+              <div className="network-card-bottom">
+                <span className="network-card-mainnet"><i /> Arc Mainnet</span>
+                <span className="network-card-chain">ARC ECOSYSTEM</span>
+              </div>
+            </div>
+            <div className="network-panel network-panel-base network-card-premium group">
+              <span className="network-card-aura" aria-hidden="true" />
+              <div className="network-card-topline">
+                <span className="network-logo-frame">
+                  <Image src="/chains/base.png" alt="Base network logo" width={58} height={58} className="network-logo-image" />
+                </span>
+                <span className="network-card-index">ECOSYSTEM <b>02</b></span>
+              </div>
+              <div className="network-card-copy">
+                <p className="network-card-kicker">SUPPORTED NETWORK</p>
+                <h3>Base</h3>
+                <p className="network-card-products">Swap <i /> Bridge</p>
+              </div>
+              <div className="network-card-divider" />
+              <div className="network-card-bottom">
+                <span className="network-card-mainnet"><i /> Base Mainnet</span>
+                <span className="network-card-chain">BASE ECOSYSTEM</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
