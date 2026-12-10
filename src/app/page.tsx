@@ -271,6 +271,26 @@ export default function LandingPage() {
           <h2 className="relative mx-auto mt-5 max-w-3xl text-4xl font-semibold leading-tight tracking-[-.055em] sm:text-6xl">Move value at the speed of the internet.</h2>
           <p className="relative mx-auto mt-5 max-w-xl text-sm leading-7 text-white/55">Explore a more connected way to manage stablecoin operations.</p>
           <Link href="/dashboard" className="cinema-primary relative mt-9 inline-flex h-13 items-center gap-3 rounded-full px-7 py-4 text-sm font-semibold">Open PayGrix <ArrowRight className="h-4 w-4" /></Link>
+          {/* From Uiverse.io by MuhammadHasann - https://uiverse.io/MuhammadHasann/fast-badger-70
+              MIT License, Copyright (c) MuhammadHasann (Muhammad Hasan) */}
+          <div className="relative mt-12 flex justify-center">
+            <div className="paygrix-cta-feature-card">
+              <div className="paygrix-cta-feature-border" aria-hidden="true" />
+              <div className="paygrix-cta-feature-heading">
+                <span className="paygrix-cta-feature-title">One connected workspace</span>
+                <p className="paygrix-cta-feature-description">Everything your team needs to move and manage stablecoins across supported networks.</p>
+              </div>
+              <hr className="paygrix-cta-feature-line" />
+              <ul className="paygrix-cta-feature-list">
+                <li><span className="paygrix-cta-feature-check"><Check className="h-3 w-3" /></span><span>Stablecoin payments on Arc</span></li>
+                <li><span className="paygrix-cta-feature-check"><Check className="h-3 w-3" /></span><span>Contributor payroll</span></li>
+                <li><span className="paygrix-cta-feature-check"><Check className="h-3 w-3" /></span><span>Instant stablecoin swaps</span></li>
+                <li><span className="paygrix-cta-feature-check"><Check className="h-3 w-3" /></span><span>Cross-chain transfers between Arc and Base</span></li>
+                <li><span className="paygrix-cta-feature-check"><Check className="h-3 w-3" /></span><span>Built for Arc + Base Mainnets</span></li>
+              </ul>
+              <Link href="/dashboard" className="paygrix-cta-feature-button">Explore PayGrix <ArrowRight className="h-4 w-4" /></Link>
+            </div>
+          </div>
         </div>
       </section>
 
