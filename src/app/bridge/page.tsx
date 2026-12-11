@@ -5,7 +5,7 @@ import { History, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AppShell } from "@/components/layout/app-shell";
 import { PageHeader } from "@/components/layout/page-header";
-import { getCctpDomain, IRIS_SANDBOX_BASE, BRIDGE_EXPLORER_URLS } from "@/config/bridge-assets";
+import { getCctpDomain } from "@/config/bridge-assets";
 import { useArcWallet } from "@/components/wallet/use-arc-wallet";
 import { TransferHistory, BridgeTransfer } from "@/components/bridge/transfer-history";
 import {
@@ -14,10 +14,6 @@ import {
   padAddressToBytes32,
 } from "@/hooks/use-mainnet-bridge";
 
-if (typeof BRIDGE_EXPLORER_URLS !== "undefined") {
-  BRIDGE_EXPLORER_URLS["Base Mainnet"] = "https://basescan.org";
-  BRIDGE_EXPLORER_URLS["Arc Mainnet"] = "https://explorer.arc.io";
-}
 import dynamic from "next/dynamic";
 
 const MainnetBridgeForm = dynamic(
@@ -25,9 +21,8 @@ const MainnetBridgeForm = dynamic(
   { ssr: false }
 );
 
-import { createPublicClient, http } from "viem";
-import { arcPublicClient } from "@/lib/arc-client";
-import { basePublicClient } from "@/lib/base-client";
+import { arcMainnetPublicClient } from "@/lib/arc-mainnet-client";
+import { baseMainnetPublicClient } from "@/lib/base-client";
 
 export default function BridgePage() {
   const [transfers, setTransfers] = useState<BridgeTransfer[]>([]);
@@ -228,14 +223,16 @@ export default function BridgePage() {
         if (!isMounted) return;
         const hash = item.sourceTx!;
         try {
-          let client;
-          if (item.fromChain === "Base Sepolia" || item.fromChain === "Base") {
-            client = basePublicClient;
-          } else if (item.fromChain === "Arbitrum Sepolia") {
-            client = createPublicClient({ transport: http("https://sepolia-rollup.arbitrum.io/rpc") });
-          } else {
-            client = arcPublicClient;
-          }
+          const client =
+            item.fromChain === "Base Mainnet" || item.fromChain === "Base"
+              ? baseMainnetPublicClient
+              : item.fromChain === "Arc Mainnet" || item.fromChain === "Arc"
+                ? arcMainnetPublicClient
+                : null;
+
+          // Only resolve transaction ownership against the production networks.
+          if (!client) continue;
+
           const tx = await client.getTransaction({ hash: hash as `0x${string}` });
           if (tx && tx.from) {
             ownerCache[hash.toLowerCase()] = tx.from;
@@ -254,20 +251,16 @@ export default function BridgePage() {
         const sHash = item.sourceTxHash || item.sourceTx;
         const dHash = item.destinationTxHash || item.destTx;
         const domain = getCctpDomain(item.fromChain);
-        const isMainnet = item.fromChain === "Base Mainnet" || item.fromChain === "Arc Mainnet";
-        return Boolean(sHash && !dHash && (domain !== undefined || isMainnet));
+        return Boolean(sHash && !dHash && domain !== undefined);
       });
 
       for (const item of pendingDestTransfers) {
         if (!isMounted) return;
         const sHash = item.sourceTxHash || item.sourceTx!;
-        const isMainnet = item.fromChain === "Base Mainnet" || item.fromChain === "Arc Mainnet";
-        const domain = isMainnet
-          ? (item.fromChain === "Base Mainnet" ? 6 : 26)
-          : getCctpDomain(item.fromChain);
+        const domain = getCctpDomain(item.fromChain);
         if (domain === undefined) continue;
 
-        const irisBaseUrl = isMainnet ? "https://iris-api.circle.com" : IRIS_SANDBOX_BASE;
+        const irisBaseUrl = "https://iris-api.circle.com";
 
         try {
           const res = await fetch(`${irisBaseUrl}/v2/messages/${domain}?transactionHash=${sHash}`);
