@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { createPublicClient, http, erc20Abi, formatUnits } from "viem";
 import { safeArcReadContract } from "@/lib/arc-read-infra";
 
-import { BridgeAsset, EURC_CHAIN_CONFIG } from "@/config/bridge-assets";
+import { BridgeAsset } from "@/config/bridge-assets";
 
 const CHAIN_CONFIGS: Record<string, { rpc: string | string[]; usdc: `0x${string}` }> = {
   "Arc Testnet": {
@@ -41,8 +41,10 @@ export function useBridgeBalance(
       return;
     }
 
-    // EURC only exists on Arc Testnet and Base Sepolia in Phase 3
-    if (asset === "EURC" && chain !== "Arc Testnet" && chain !== "Base Sepolia") {
+    // This legacy balance hook is used by the profile treasury statistic.
+    // EURC balance lookup is intentionally disabled here; production Bridge
+    // balances are handled by the Mainnet Bridge flow.
+    if (asset !== "USDC") {
       setBalance("0.00");
       setIsLoading(false);
       return;
@@ -55,10 +57,7 @@ export function useBridgeBalance(
       return;
     }
 
-    const tokenAddress: `0x${string}` =
-      asset === "EURC"
-        ? EURC_CHAIN_CONFIG[chain as "Base Sepolia" | "Arc Testnet"].eurc
-        : config.usdc;
+    const tokenAddress: `0x${string}` = config.usdc;
 
     setIsLoading(true);
     try {
@@ -100,7 +99,7 @@ export function useBridgeBalance(
         }
       }
 
-      // Both USDC and EURC have 6 decimals on these chains
+      // USDC has 6 decimals on these supported balance lookup networks.
       const balanceStr = formatUnits(balanceWei, 6);
       setBalance(balanceStr);
     } catch (err) {
@@ -121,4 +120,3 @@ export function useBridgeBalance(
     refreshBalance,
   };
 }
-
