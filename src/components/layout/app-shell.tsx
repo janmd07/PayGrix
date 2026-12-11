@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode, useState, useEffect } from "react";
-import { Droplet, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react;
 
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { navItems, productNavItem } from "@/components/layout/nav-items";
 import { UnsupportedNetworkWarning, WalletPanel } from "@/components/wallet/wallet-panel";
@@ -324,24 +323,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               <WalletPanel />
             </div>
 
-            {/* Mobile Sub-Header: Network Status & Faucet Access (and Disconnect if connected) */}
+            {/* Mobile Sub-Header: Network Status (and Disconnect if connected) */}
             <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] w-full lg:hidden">
               <div className="flex items-center gap-2">
                 <NetworkStatus />
-                <a
-                  href="https://faucet.circle.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="gap-1.5 h-7 px-2.5 text-xs rounded-lg text-[#93c5fd] border-[#4f8cff]/25 hover:border-[#4f8cff]/55 hover:bg-[#2563ff]/15 hover:text-white transition-all duration-200"
-                  >
-                    <Droplet className="h-3 w-3 text-[#4f8cff]" />
-                    Faucet
-                  </Button>
-                </a>
               </div>
               {mounted && isConnected && (
                 <DisconnectWalletButton />
