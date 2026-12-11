@@ -1,73 +1,63 @@
-# PayGrid
+# PayGrix
 
-PayGrid is a stablecoin payroll interface for crypto-native teams.
+PayGrix is a non-custodial stablecoin workspace for payments, payroll, swaps, and cross-chain transfers across supported networks.
 
-This project is intentionally configured for **Arc Testnet only**.
+The production experience supports **Arc Mainnet** and **Base Mainnet**. Network-specific features are shown in the app according to their supported network.
 
-## Stack
+## Supported Networks
 
-- Next.js 15 App Router
+| Network | Environment | Supported operations |
+| --- | --- | --- |
+| Arc | Mainnet | Payments, payroll, swaps, and bridge |
+| Base | Mainnet | Swaps and bridge |
+
+## Technology Stack
+
+- Next.js 15 (App Router)
 - TypeScript
 - Tailwind CSS
-- shadcn/ui-style components
-- Supabase
 - wagmi
 - viem
-
-## Arc Testnet
-
-- Chain name: Arc Testnet
-- Chain ID: 5042002
-- RPC URL: https://rpc.testnet.arc.network
-- Explorer: https://testnet.arcscan.app
+- Supabase
 
 ## Getting Started
 
+Install dependencies:
+
 ```bash
 npm install
+```
+
+Start the local development server:
+
+```bash
 npm run dev
 ```
 
-Copy `.env.example` to `.env.local` and add Supabase credentials before connecting data-backed features.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Smart Contract Deployment
+Configure the environment variables required by the features you are working on using the project's environment example files and deployment configuration. Never commit private keys, API secrets, or wallet credentials.
 
-This project includes the `ArcPayroll` Solidity smart contract which batches employee payroll using USDC.
+## Production Network Configuration
 
-### 1. Configure Environment Variables
-Copy `.env.example` to `.env` in the root directory (do not commit this file):
-```bash
-cp .env.example .env
-```
-Open `.env` and set your deployer's private key:
-```env
-PRIVATE_KEY=your_private_key_here
-```
+PayGrix's production network integrations target:
 
-### 2. Compilation
-Compile the smart contracts using Hardhat:
-```bash
-npx hardhat compile
-```
+- **Arc Mainnet**
+- **Base Mainnet**
 
-### 3. Deploy to Arc Testnet
-Run the deployment script:
-```bash
-npx hardhat run scripts/deploy.js --network arcTestnet
-```
-This will deploy the contract to the Arc Testnet and log the deployed contract address.
+Use the network configuration and contract addresses maintained by the application. Do not substitute test-network RPC endpoints or contract addresses in production configuration.
 
-### 4. Verification (Optional)
-If the explorer API is available, you can verify your contract on ArcScan:
-```bash
-npx hardhat verify --network arcTestnet <DEPLOYED_CONTRACT_ADDRESS> "0x3600000000000000000000000000000000000000"
-```
+## Smart Contracts and Integrations
 
-### 5. Update Frontend Address
-The contract is deployed and integrated with the frontend at:
-```typescript
-const PAYROLL_ADDRESS = "0x24e9cbc99ab4d696f7ad9ffa42d15dc84ce5a006";
-```
+PayGrix integrates with the supported network infrastructure for stablecoin operations. Before deploying or changing a contract integration:
 
- #   A r c - P a y  
- #   A r c - P a y  
+1. Confirm the target network and chain ID against the official network documentation.
+2. Verify contract addresses and token addresses from trusted project configuration.
+3. Run the relevant tests and review the transaction flow before production use.
+
+## Security
+
+- PayGrix follows a non-custodial approach.
+- Never share or commit wallet private keys, seed phrases, or production secrets.
+- Treat transaction hashes and public wallet addresses as public information.
+- Verify the destination network, token, amount, and recipient before submitting a transaction.
