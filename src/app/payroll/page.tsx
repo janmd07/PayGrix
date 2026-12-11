@@ -47,7 +47,7 @@ import {
   ARC_MAINNET_PAYROLL_CONTRACT_ADDRESS,
   isValidPayrollContractAddress,
   isPlaceholderContributorAddress,
-  isLegacyTestnetBatch,
+  isArcMainnetBatch,
   getPayrollBatchNetworkLabel,
   getPayrollExplorerTxUrl,
 } from "@/config/payroll-mainnet";
@@ -57,21 +57,6 @@ import {
 } from "@/lib/arc-mainnet-network";
 import { arcMainnetPublicClient } from "@/lib/arc-mainnet-client";
 import { cn } from "@/lib/utils";
-
-const LEGACY_PAYROLL_STORAGE_PREFIXES = ["arc_contributors_", "arc_payroll_batches_"] as const;
-
-function clearLegacyPayrollStorage() {
-  try {
-    if (localStorage.getItem("paygrix_payroll_legacy_cleanup_v1") === "done") return;
-    const legacyKeys = Object.keys(localStorage).filter((key) =>
-      LEGACY_PAYROLL_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix))
-    );
-    legacyKeys.forEach((key) => localStorage.removeItem(key));
-    localStorage.setItem("paygrix_payroll_legacy_cleanup_v1", "done");
-  } catch (error) {
-    console.warn("[PayGrix] Could not clear legacy payroll data in this browser:", error);
-  }
-}
 
 const ARC_MAINNET_PAYROLL_CONFIG = {
   id: ARC_MAINNET_PAYROLL_CHAIN_ID,
@@ -480,7 +465,6 @@ export default function PayrollPage() {
   }, [isUsdcAllowanceError, usdcAllowanceError, address, isWalletOnSelectedChain]);
 
   useEffect(() => {
-    clearLegacyPayrollStorage();
     setMounted(true);
     // Generate weekly periods for current year
     const currentYear = new Date().getFullYear();
@@ -599,11 +583,10 @@ export default function PayrollPage() {
       date: string;
       txHash?: string;
       chainId?: number;
-      isTestnet: boolean;
     }[] = [];
     batches.forEach((b) => {
+      if (!isArcMainnetBatch(b)) return;
       const dateVal = b.executedAt || b.approvedAt || b.createdAt;
-      const isTestnet = isLegacyTestnetBatch(b);
       b.contributors.forEach((c) => {
         if (c.status === "Paid") {
           list.push({
@@ -614,7 +597,6 @@ export default function PayrollPage() {
             date: dateVal,
             txHash: c.txHash,
             chainId: b.chainId,
-            isTestnet,
           });
         }
       });
@@ -929,8 +911,8 @@ export default function PayrollPage() {
         return emptyFail("Unauthorized: Connected wallet does not match the batch creator wallet.");
       }
 
-      if (isLegacyTestnetBatch(batch)) {
-        return emptyFail("Historical Testnet batches cannot be executed on Arc Mainnet. Generate a new Arc Mainnet batch.");
+      if (!isArcMainnetBatch(batch)) {
+        return emptyFail("This historical batch is not configured for Arc Mainnet and cannot be executed. Generate a new Arc Mainnet batch.");
       }
 
       if (!batch.contributors || batch.contributors.length === 0) {
@@ -1838,11 +1820,6 @@ export default function PayrollPage() {
                             <div>
                               <div className="flex items-center gap-1.5">
                                 <p className="font-semibold text-white">{act.contributorName}</p>
-                                {act.isTestnet && (
-                                  <span className="text-[9px] px-1.5 py-0 rounded bg-slate-500/20 text-slate-400 border border-white/10">
-                                    Testnet
-                                  </span>
-                                )}
                               </div>
                               <p className="text-[10px] text-slate-500 mt-0.5">{act.role} · {act.date}</p>
                             </div>
@@ -1899,7 +1876,7 @@ export default function PayrollPage() {
                               variant="outline"
                               className={cn(
                                 "text-[10px]",
-                                isLegacyTestnetBatch(activeBatch)
+                                !isArcMainnetBatch(activeBatch)
                                   ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
                                   : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
                               )}
@@ -2006,9 +1983,9 @@ export default function PayrollPage() {
                                   <Lock className="h-4 w-4" />
                                   Connect Wallet to Execute
                                 </Button>
-                              ) : isLegacyTestnetBatch(activeBatch) ? (
+                              ) : !isArcMainnetBatch(activeBatch) ? (
                                 <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-300 leading-relaxed">
-                                  This batch was created on {getPayrollBatchNetworkLabel(activeBatch)}. Historical Testnet batches cannot be executed on Arc Mainnet — generate a new Arc Mainnet batch to pay contributors.
+                                  This historical batch belongs to another network and cannot be executed on Arc Mainnet. Generate a new Arc Mainnet batch to pay contributors.
                                 </div>
                               ) : !isWalletOnSelectedChain ? (
                                 <div className="space-y-2">
@@ -2244,9 +2221,9 @@ export default function PayrollPage() {
                               <div className="space-y-1 min-w-0 pr-2">
                                 <div className="flex items-center gap-2">
                                   <p className="font-semibold text-white text-sm truncate">{b.month}</p>
-                                  {isLegacyTestnetBatch(b) ? (
+                                  {!isArcMainnetBatch(b) ? (
                                     <span className="text-[9px] px-1.5 py-0 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20 shrink-0">
-                                      Testnet
+                                      Other Network
                                     </span>
                                   ) : (
                                     <span className="text-[9px] px-1.5 py-0 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 shrink-0">

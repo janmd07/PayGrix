@@ -45,21 +45,6 @@ type Contributor = {
   payoutDay: number | string;
 };
 
-const LEGACY_PAYROLL_STORAGE_PREFIXES = ["arc_contributors_", "arc_payroll_batches_"] as const;
-
-function clearLegacyPayrollStorage() {
-  try {
-    if (localStorage.getItem("paygrix_payroll_legacy_cleanup_v1") === "done") return;
-    const legacyKeys = Object.keys(localStorage).filter((key) =>
-      LEGACY_PAYROLL_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix))
-    );
-    legacyKeys.forEach((key) => localStorage.removeItem(key));
-    localStorage.setItem("paygrix_payroll_legacy_cleanup_v1", "done");
-  } catch (error) {
-    console.warn("[PayGrix] Could not clear legacy payroll data in this browser:", error);
-  }
-}
-
 const initialForm = {
   fullName: "",
   walletAddress: "",
@@ -94,7 +79,6 @@ export default function ContributorsPage() {
   const FILTER_OPTIONS = ["All", "Active", "Weekly", "Monthly", "High payout"] as const;
 
   useEffect(() => {
-    clearLegacyPayrollStorage();
     setMounted(true);
   }, []);
 
@@ -356,9 +340,9 @@ export default function ContributorsPage() {
           <div className="relative z-10 flex gap-3 p-4 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-200 text-sm animate-in fade-in slide-in-from-top-4 duration-200">
             <AlertTriangle className="h-5 w-5 shrink-0 text-amber-400 mt-0.5" />
             <div>
-              <p className="font-semibold">Legacy Placeholder Addresses Detected</p>
+              <p className="font-semibold">Demo Placeholder Addresses Detected</p>
               <p className="mt-1 text-xs text-amber-300/90 leading-relaxed">
-                One or more contributors use Testnet demo placeholder wallet addresses. Replace or remove them before executing real USDC payouts on Arc Mainnet.
+                One or more contributors use demo placeholder wallet addresses. Replace or remove them before executing real USDC payouts on Arc Mainnet.
               </p>
             </div>
           </div>

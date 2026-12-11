@@ -35,35 +35,20 @@ export function isPlaceholderContributorAddress(addr?: string | null): boolean {
   );
 }
 
-export function isLegacyTestnetBatch(batch: { chainId?: number }): boolean {
-  return batch.chainId !== ARC_MAINNET_PAYROLL_CHAIN_ID;
+export function isArcMainnetBatch(batch: { chainId?: number }): boolean {
+  return batch.chainId === ARC_MAINNET_PAYROLL_CHAIN_ID;
 }
 
 export function getPayrollBatchNetworkLabel(batch: {
   chainId?: number;
   network?: string;
 }): string {
-  if (batch.chainId === ARC_MAINNET_PAYROLL_CHAIN_ID) {
-    return "Arc Mainnet";
-  }
-  if (batch.chainId === 84532) {
-    return "Base Sepolia (Testnet)";
-  }
-  if (batch.chainId === 5042002 || batch.chainId === undefined) {
-    return "Arc Testnet (Legacy)";
-  }
-  return batch.network || `Chain ${batch.chainId}`;
+  return isArcMainnetBatch(batch) ? "Arc Mainnet" : "Other Network";
 }
 
 export function getPayrollExplorerTxUrl(txHash?: string, chainId?: number): string {
-  if (!txHash) return "#";
-  if (chainId === ARC_MAINNET_PAYROLL_CHAIN_ID) {
-    return `${ARC_MAINNET_PAYROLL_EXPLORER_URL}/tx/${txHash}`;
-  }
-  if (chainId === 84532) {
-    return `https://sepolia.basescan.org/tx/${txHash}`;
-  }
-  return `https://testnet.arcscan.app/tx/${txHash}`;
+  if (!txHash || chainId !== ARC_MAINNET_PAYROLL_CHAIN_ID) return "#";
+  return `${ARC_MAINNET_PAYROLL_EXPLORER_URL}/tx/${txHash}`;
 }
 
 export function getContributorExplorerAddressUrl(walletAddress: string): string {
