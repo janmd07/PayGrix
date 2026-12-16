@@ -17,14 +17,14 @@ export const BRIDGE_TOKEN_OPTIONS: Array<{
     asset: "USDC",
     symbol: "USDC",
     protocol: "CCTP V2",
-    label: "USDC — CCTP V2",
+    label: "USDC",
     icon: BRIDGE_ASSETS.USDC.icon,
   },
   {
     asset: "EURC",
     symbol: "EURC",
     protocol: "CCTPx",
-    label: "EURC — CCTPx",
+    label: "EURC",
     icon: BRIDGE_ASSETS.EURC.icon,
   },
 ];
