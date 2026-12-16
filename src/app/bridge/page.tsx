@@ -5,8 +5,7 @@ import { History, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AppShell } from "@/components/layout/app-shell";
 import { PageHeader } from "@/components/layout/page-header";
-import Image from "next/image";
-import { BridgeAsset, BRIDGE_ASSETS, getCctpDomain } from "@/config/bridge-assets";
+import { BridgeAsset, getCctpDomain } from "@/config/bridge-assets";
 import { useArcWallet } from "@/components/wallet/use-arc-wallet";
 import { TransferHistory, BridgeTransfer } from "@/components/bridge/transfer-history";
 import {
@@ -18,18 +17,21 @@ import {
   loadEurcTransfersForWallet,
   syncEurcTransferToUniversalHistory,
 } from "@/hooks/use-eurc-bridge";
-import { cn } from "@/lib/utils";
 
 import dynamic from "next/dynamic";
 
+const BridgeFormFallback = () => (
+  <div className="w-full max-w-[500px] mx-auto h-[520px] rounded-2xl border border-white/10 bg-[#060f24]/60 animate-pulse" />
+);
+
 const MainnetBridgeForm = dynamic(
   () => import("@/components/bridge/mainnet-bridge-form").then((mod) => mod.MainnetBridgeForm),
-  { ssr: false }
+  { ssr: false, loading: BridgeFormFallback }
 );
 
 const EurcBridgeForm = dynamic(
   () => import("@/components/bridge/eurc-bridge-form").then((mod) => mod.EurcBridgeForm),
-  { ssr: false }
+  { ssr: false, loading: BridgeFormFallback }
 );
 
 import { arcMainnetPublicClient } from "@/lib/arc-mainnet-client";
@@ -365,44 +367,11 @@ export default function BridgePage() {
       )}
 
       <div className="space-y-4">
-        <div className="w-full max-w-[500px] mx-auto">
-          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#060f24]/80 border border-white/10">
-            {(["USDC", "EURC"] as const).map((assetKey) => {
-              const assetCfg = BRIDGE_ASSETS[assetKey];
-              const isActive = selectedAsset === assetKey;
-              return (
-                <button
-                  key={assetKey}
-                  type="button"
-                  onClick={() => setSelectedAsset(assetKey)}
-                  aria-pressed={isActive}
-                  className={cn(
-                    "flex items-center justify-center gap-2 rounded-lg py-2 px-3 text-xs font-bold transition-all cursor-pointer",
-                    isActive
-                      ? assetKey === "EURC"
-                        ? "bg-purple-600/25 border border-purple-400/40 text-white shadow-sm"
-                        : "bg-indigo-600/25 border border-indigo-400/40 text-white shadow-sm"
-                      : "text-slate-400 hover:text-white border border-transparent"
-                  )}
-                >
-                  <Image
-                    src={assetCfg.icon}
-                    alt={assetCfg.symbol}
-                    width={16}
-                    height={16}
-                    className="h-4 w-4 object-contain"
-                  />
-                  <span>{assetCfg.symbol}</span>
-                  <span className="text-[10px] font-mono text-slate-400">
-                    {assetKey === "USDC" ? "CCTP V2" : "CCTPx"}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {selectedAsset === "EURC" ? <EurcBridgeForm /> : <MainnetBridgeForm />}
+        {selectedAsset === "EURC" ? (
+          <EurcBridgeForm selectedAsset={selectedAsset} onAssetChange={setSelectedAsset} />
+        ) : (
+          <MainnetBridgeForm selectedAsset={selectedAsset} onAssetChange={setSelectedAsset} />
+        )}
       </div>
 
     </AppShell>

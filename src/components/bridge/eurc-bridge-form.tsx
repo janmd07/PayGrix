@@ -22,7 +22,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { getBridgeExplorerTxUrl } from "@/config/bridge-assets";
+import { getBridgeExplorerTxUrl, type BridgeAsset } from "@/config/bridge-assets";
+import { BridgeTokenSelector } from "@/components/bridge/bridge-token-selector";
 import {
   EURC_ASSET_DECIMALS,
   EURC_MAINNET_CHAINS,
@@ -60,7 +61,15 @@ function safeParseUnits(val: string, decimals: number): bigint | null {
   }
 }
 
-export function EurcBridgeForm() {
+interface EurcBridgeFormProps {
+  selectedAsset?: BridgeAsset;
+  onAssetChange?: (asset: BridgeAsset) => void;
+}
+
+export function EurcBridgeForm({
+  selectedAsset = "EURC",
+  onAssetChange,
+}: EurcBridgeFormProps = {}) {
   const { address, isConnected } = useAccount();
   const { connectors, connect } = useConnect();
   const availableConnector = connectors[0];
@@ -531,16 +540,11 @@ export function EurcBridgeForm() {
                   disabled={isSelectDisabled}
                   className="bg-transparent text-2xl font-bold font-mono text-white placeholder-slate-600 focus:outline-none w-full text-right"
                 />
-                <div className="flex items-center gap-1.5 bg-white/5 border border-white/8 rounded-full px-2.5 py-1 select-none shrink-0">
-                  <Image
-                    src="/tokens/eurc.png"
-                    alt="EURC"
-                    width={20}
-                    height={20}
-                    className="w-5 h-5 object-contain"
-                  />
-                  <span className="text-xs font-bold text-purple-200">EURC</span>
-                </div>
+                <BridgeTokenSelector
+                  selectedAsset={selectedAsset}
+                  onSelectAsset={onAssetChange}
+                  disabled={isSelectDisabled}
+                />
               </div>
             </div>
           </div>
@@ -748,15 +752,14 @@ export function EurcBridgeForm() {
           <Button
             type="button"
             disabled={
-              isExecutingStage ||
-              isCheckingRoute ||
-              isEstimating ||
-              (isConnected &&
-                stage !== "complete" &&
-                !isRouteUnavailable &&
-                (isRouteUnsupported ||
-                  hasActiveRouteTransfer ||
-                  isFormInvalid))
+              !isConnected
+                ? false
+                : isExecutingStage ||
+                  isCheckingRoute ||
+                  isEstimating ||
+                  (stage !== "complete" &&
+                    !isRouteUnavailable &&
+                    (isRouteUnsupported || hasActiveRouteTransfer || isFormInvalid))
             }
             onClick={() => {
               if (!isConnected) {

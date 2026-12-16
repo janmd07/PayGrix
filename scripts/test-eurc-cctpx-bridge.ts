@@ -1100,6 +1100,32 @@ async function runTests() {
     assert.ok(uiSrc.includes('tx.status === "Pending"'));
   });
 
+  // 20. Unified token selector dropdown replaces top-level segmented switcher
+  await test("20. Bridge UI uses inline token dropdown (USDC CCTP V2 / EURC CCTPx) with synced asset", () => {
+    const pageSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/app/bridge/page.tsx"),
+      "utf8"
+    );
+    const selectorSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/components/bridge/bridge-token-selector.tsx"),
+      "utf8"
+    );
+    const usdcUiSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/components/bridge/mainnet-bridge-form.tsx"),
+      "utf8"
+    );
+    const eurcUiSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/components/bridge/eurc-bridge-form.tsx"),
+      "utf8"
+    );
+    assert.ok(!pageSrc.includes("grid-cols-2 gap-1.5"), "Top-level segmented switcher must be removed");
+    assert.ok(pageSrc.includes("onAssetChange={setSelectedAsset}"));
+    assert.ok(selectorSrc.includes("USDC — CCTP V2"));
+    assert.ok(selectorSrc.includes("EURC — CCTPx"));
+    assert.ok(usdcUiSrc.includes("<BridgeTokenSelector"));
+    assert.ok(eurcUiSrc.includes("<BridgeTokenSelector"));
+  });
+
   console.log("\n==================================================");
   console.log(`EURC CCTPx TEST SUMMARY: ${passed} passed, ${failed} failed`);
   console.log("==================================================");
