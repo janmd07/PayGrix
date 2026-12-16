@@ -26,6 +26,8 @@ import {
   getMainnetExplorerTxUrl,
 } from "@/config/cctp-mainnet";
 import { useMainnetBridge } from "@/hooks/use-mainnet-bridge";
+import { BridgeTokenSelector } from "@/components/bridge/bridge-token-selector";
+import type { BridgeAsset } from "@/config/bridge-assets";
 import { isAddress } from "viem";
 
 const SELECTABLE_CHAINS: Array<{
@@ -60,7 +62,15 @@ const SELECTABLE_CHAINS: Array<{
   },
 ];
 
-export function MainnetBridgeForm() {
+interface MainnetBridgeFormProps {
+  selectedAsset?: BridgeAsset;
+  onAssetChange?: (asset: BridgeAsset) => void;
+}
+
+export function MainnetBridgeForm({
+  selectedAsset = "USDC",
+  onAssetChange,
+}: MainnetBridgeFormProps = {}) {
   const { address, isConnected } = useAccount();
   const { connectors, connect } = useConnect();
   const availableConnector = connectors[0];
@@ -511,16 +521,11 @@ export function MainnetBridgeForm() {
                     disabled={isSelectDisabled}
                     className="bg-transparent text-2xl font-bold font-mono text-white placeholder-slate-600 focus:outline-none w-full text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   />
-                  <div className="flex items-center gap-1.5 bg-white/5 border border-white/8 rounded-full px-2.5 py-1 select-none shrink-0">
-                    <Image
-                      src="/tokens/usdc.png"
-                      alt="USDC"
-                      width={20}
-                      height={20}
-                      className="w-5 h-5 object-contain bg-transparent"
-                    />
-                    <span className="text-xs font-bold text-slate-200">USDC</span>
-                  </div>
+                  <BridgeTokenSelector
+                    selectedAsset={selectedAsset}
+                    onSelectAsset={onAssetChange}
+                    disabled={isSelectDisabled}
+                  />
                 </div>
               </div>
             </div>

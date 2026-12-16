@@ -23,6 +23,9 @@ export type BridgeTransfer = {
   userAddress?: string;
   sender?: string;
   initiator?: string;
+  feeAmount?: string;
+  feeToken?: string;
+  protocol?: "CCTP_V2" | "CCTPX";
 };
 
 interface TransferHistoryProps {
@@ -88,7 +91,8 @@ export function TransferHistory({ transfers, isConnected = false }: TransferHist
                   rawDestHash && sourceHash && rawDestHash.toLowerCase() === sourceHash.toLowerCase()
                 );
                 const destHash = isDuplicate ? undefined : (rawDestHash || undefined);
-                const tokenSymbol = tx.token || tx.asset || "USDC";
+                const tokenSymbol: "USDC" | "EURC" =
+                  tx.token === "EURC" || tx.asset === "EURC" ? "EURC" : "USDC";
 
                 return (
                   <div
@@ -127,16 +131,23 @@ export function TransferHistory({ transfers, isConnected = false }: TransferHist
                         <span className="text-[10px] text-amber-400/80 italic mt-0.5 block">Pending</span>
                       )}
                     </div>
-                    <div className="font-semibold text-white flex items-center gap-1.5">
-                      <span>
-                        {parseFloat(tx.amount).toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 6,
-                        })}
-                      </span>
-                      <span className={tokenSymbol === "EURC" ? "text-purple-400 font-bold" : "text-primary font-bold"}>
-                        {tokenSymbol}
-                      </span>
+                    <div className="font-semibold text-white">
+                      <div className="flex items-center gap-1.5">
+                        <span>
+                          {parseFloat(tx.amount).toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 6,
+                          })}
+                        </span>
+                        <span className={tokenSymbol === "EURC" ? "text-purple-400 font-bold" : "text-primary font-bold"}>
+                          {tokenSymbol}
+                        </span>
+                      </div>
+                      {tx.feeAmount && tx.feeToken && (
+                        <div className="text-[10px] font-normal text-slate-400 font-mono mt-0.5">
+                          Fee: {tx.feeAmount} {tx.feeToken}
+                        </div>
+                      )}
                     </div>
                   <div>
                     <Badge

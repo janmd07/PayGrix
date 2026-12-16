@@ -5,7 +5,7 @@ import { History, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AppShell } from "@/components/layout/app-shell";
 import { PageHeader } from "@/components/layout/page-header";
-import { getCctpDomain } from "@/config/bridge-assets";
+import { BridgeAsset, getCctpDomain } from "@/config/bridge-assets";
 import { useArcWallet } from "@/components/wallet/use-arc-wallet";
 import { TransferHistory, BridgeTransfer } from "@/components/bridge/transfer-history";
 import {
@@ -13,12 +13,25 @@ import {
   MainnetBridgeTransferRecord,
   padAddressToBytes32,
 } from "@/hooks/use-mainnet-bridge";
+import {
+  loadEurcTransfersForWallet,
+  syncEurcTransferToUniversalHistory,
+} from "@/hooks/use-eurc-bridge";
 
 import dynamic from "next/dynamic";
 
+const BridgeFormFallback = () => (
+  <div className="w-full max-w-[500px] mx-auto h-[520px] rounded-2xl border border-white/10 bg-[#060f24]/60 animate-pulse" />
+);
+
 const MainnetBridgeForm = dynamic(
   () => import("@/components/bridge/mainnet-bridge-form").then((mod) => mod.MainnetBridgeForm),
-  { ssr: false }
+  { ssr: false, loading: BridgeFormFallback }
+);
+
+const EurcBridgeForm = dynamic(
+  () => import("@/components/bridge/eurc-bridge-form").then((mod) => mod.EurcBridgeForm),
+  { ssr: false, loading: BridgeFormFallback }
 );
 
 import { arcMainnetPublicClient } from "@/lib/arc-mainnet-client";
@@ -27,6 +40,7 @@ import { baseMainnetPublicClient } from "@/lib/base-client";
 export default function BridgePage() {
   const [transfers, setTransfers] = useState<BridgeTransfer[]>([]);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [selectedAsset, setSelectedAsset] = useState<BridgeAsset>("USDC");
 
   const { address, isConnected } = useArcWallet();
 
@@ -108,6 +122,15 @@ export default function BridgePage() {
             console.error(`Error syncing mainnet transfers to universal history from ${key}:`, err);
           }
         }
+
+        try {
+          const eurcList = loadEurcTransfersForWallet(currentWallet);
+          eurcList.forEach((eRec) => {
+            syncEurcTransferToUniversalHistory(eRec, currentWallet);
+          });
+        } catch (err) {
+          console.error("Error syncing EURC CCTPx transfers to universal history:", err);
+        }
       }
 
       // 1. Initial synchronous load for bridge transfers
@@ -179,7 +202,8 @@ export default function BridgePage() {
         isMounted &&
         (!e.key ||
           e.key === "bridge_transfers" ||
-          e.key.startsWith("paygrix_mainnet_bridge_transfers"))
+          e.key.startsWith("paygrix_mainnet_bridge_transfers") ||
+          e.key.startsWith("paygrix_eurc_bridge_transfers_"))
       ) {
         loadHistory();
       }
@@ -327,7 +351,7 @@ export default function BridgePage() {
       <PageHeader
         eyebrow="Liquidity & Bridge"
         title="Liquidity Management"
-        description="Bridge USDC tokens seamlessly across supported Mainnet networks."
+        description="Bridge USDC and EURC seamlessly across supported Mainnet networks."
         action={isConnected && address ? (
           <Button type="button" variant="outline" size="sm" onClick={() => setIsHistoryOpen((open) => !open)} className="gap-2 border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]">
             {isHistoryOpen ? <X className="h-4 w-4" /> : <History className="h-4 w-4" />}
@@ -342,8 +366,12 @@ export default function BridgePage() {
         </div>
       )}
 
-      <div className="space-y-6">
-        <MainnetBridgeForm />
+      <div className="space-y-4">
+        {selectedAsset === "EURC" ? (
+          <EurcBridgeForm selectedAsset={selectedAsset} onAssetChange={setSelectedAsset} />
+        ) : (
+          <MainnetBridgeForm selectedAsset={selectedAsset} onAssetChange={setSelectedAsset} />
+        )}
       </div>
 
     </AppShell>
