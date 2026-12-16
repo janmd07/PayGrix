@@ -91,13 +91,16 @@ export function EurcBridgeForm() {
     destinationTxHash,
     forwardState,
     warnings,
+    statusNotice,
     error,
     pendingTransfers,
+    checkingTransferIds,
     checkRouteAvailability,
     refreshBalances,
     fetchQuote,
     clearQuote,
     startEurcBridge,
+    checkPendingEurcTransferStatus,
     retryFailedEurcBridge,
     resetState,
   } = useEurcBridge();
@@ -887,7 +890,7 @@ export function EurcBridgeForm() {
         </CardContent>
       </Card>
 
-      {/* Pending / Recoverable EURC Transfers */}
+          {/* Pending / Recoverable EURC Transfers */}
       {isConnected && address && pendingTransfers.length > 0 && (
         <Card className="w-full max-w-[500px] mx-auto bg-[#040814]/90 border border-white/10 rounded-2xl">
           <CardHeader className="p-4 pb-2 border-b border-white/5">
@@ -899,34 +902,63 @@ export function EurcBridgeForm() {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 space-y-2.5">
-            {pendingTransfers.map((tx) => (
-              <div
-                key={tx.id}
-                className="bg-white/[0.02] border border-white/5 rounded-xl p-3 flex items-center justify-between gap-3 text-xs"
-              >
-                <div className="space-y-1 min-w-0">
-                  <div className="font-semibold text-slate-200">
-                    {tx.sourceChain} → {tx.destinationChain} ·{" "}
-                    <span className="text-purple-300 font-mono">{tx.amount} EURC</span>
+            {statusNotice && (
+              <div className="text-xs text-slate-300 bg-white/[0.03] border border-white/10 rounded-lg p-2.5">
+                {statusNotice}
+              </div>
+            )}
+            {pendingTransfers.map((tx) => {
+              const isCheckingThis = Boolean(checkingTransferIds[tx.id]);
+              return (
+                <div
+                  key={tx.id}
+                  className="bg-white/[0.02] border border-white/5 rounded-xl p-3 flex items-center justify-between gap-3 text-xs"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="font-semibold text-slate-200">
+                      {tx.sourceChain} → {tx.destinationChain} ·{" "}
+                      <span className="text-purple-300 font-mono">{tx.amount} EURC</span>
+                    </div>
+                    <div className="text-[11px] text-slate-400 font-mono truncate">
+                      {tx.sourceTxHash.slice(0, 10)}...{tx.sourceTxHash.slice(-8)} · {tx.status}
+                      {tx.forwardState ? ` (${tx.forwardState})` : ""}
+                    </div>
                   </div>
-                  <div className="text-[11px] text-slate-400 font-mono truncate">
-                    {tx.sourceTxHash.slice(0, 10)}...{tx.sourceTxHash.slice(-8)} · {tx.status}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {tx.status === "Pending" && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={isExecutingStage || isCheckingThis}
+                        onClick={() => checkPendingEurcTransferStatus(tx.id)}
+                        className="h-7 text-xs border-white/15 text-slate-200 hover:bg-white/10 cursor-pointer"
+                      >
+                        {isCheckingThis ? (
+                          <span className="flex items-center gap-1">
+                            <Loader2 className="h-3 w-3 animate-spin" /> Checking
+                          </span>
+                        ) : (
+                          "Check Status"
+                        )}
+                      </Button>
+                    )}
+                    {tx.supportsRetry && tx.rawResult && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={isExecutingStage || isCheckingThis}
+                        onClick={() => retryFailedEurcBridge(tx.id)}
+                        className="h-7 text-xs border-purple-500/30 text-purple-200 hover:bg-purple-500/20 cursor-pointer"
+                      >
+                        Retry Poll
+                      </Button>
+                    )}
                   </div>
                 </div>
-                {tx.supportsRetry && tx.rawResult && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={isExecutingStage}
-                    onClick={() => retryFailedEurcBridge(tx.id)}
-                    className="h-7 text-xs border-purple-500/30 text-purple-200 hover:bg-purple-500/20 shrink-0 cursor-pointer"
-                  >
-                    Retry Poll
-                  </Button>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </CardContent>
         </Card>
       )}

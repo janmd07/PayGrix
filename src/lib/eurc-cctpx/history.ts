@@ -28,6 +28,15 @@ export interface EurcBridgeTransferRecord {
 
 const EURC_STORAGE_PREFIX = "paygrix_eurc_bridge_transfers_";
 
+/**
+ * Serializes objects safely even when nested payloads include BigInt values.
+ */
+export function safeJsonStringify(value: unknown): string {
+  return JSON.stringify(value, (_key, item) =>
+    typeof item === "bigint" ? item.toString() : item
+  );
+}
+
 export function getEurcStorageKey(walletAddress: string): string {
   return `${EURC_STORAGE_PREFIX}${walletAddress.toLowerCase()}`;
 }
@@ -128,7 +137,10 @@ export function syncEurcTransferToUniversalHistory(
       existingList.unshift(nextEntry);
     }
 
-    localStorage.setItem("bridge_transfers", JSON.stringify(existingList.slice(0, 100)));
+    localStorage.setItem(
+      "bridge_transfers",
+      safeJsonStringify(existingList.slice(0, 100))
+    );
     window.dispatchEvent(new Event("paygrix_bridge_history_updated"));
   } catch (err) {
     console.error("Failed to sync EURC transfer to universal history:", err);
@@ -153,7 +165,10 @@ export function saveEurcTransfersForWallet(
 ): void {
   if (typeof window === "undefined" || !window.localStorage || !walletAddress) return;
   try {
-    localStorage.setItem(getEurcStorageKey(walletAddress), JSON.stringify(records.slice(0, 50)));
+    localStorage.setItem(
+      getEurcStorageKey(walletAddress),
+      safeJsonStringify(records.slice(0, 50))
+    );
   } catch (err) {
     console.error("Failed to persist EURC transfers:", err);
   }

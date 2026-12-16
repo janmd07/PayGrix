@@ -1,6 +1,7 @@
 import Module from "module";
 import path from "path";
 import assert from "assert";
+import fs from "fs";
 import { TransferSpeed, type BridgeResult, type EstimateResult } from "@circle-fin/bridge-kit";
 import {
   NATIVE_FEE_TOKEN,
@@ -153,9 +154,12 @@ async function runTests() {
     executeEurcBridge,
     fetchEurcAndNativeBalances,
     parseEurcAmountStrict,
+    reconcileEurcTransferStatus,
     resolveBridgeTransferAsset,
     resolveEurcRouteFromRegistry,
     retryEurcBridge,
+    safeJsonStringify,
+    saveEurcTransfersForWallet,
     syncEurcTransferToUniversalHistory,
     validateEurcTokenManagerSpender,
     validateQuoteEnvelopeForExecution,
@@ -872,6 +876,228 @@ async function runTests() {
       destinationChain: "Arc Mainnet",
     });
     assert.strictEqual(liveBaseToArc.status, "supported");
+  });
+
+  // 16. Reload recovery: IRIS empty / outage / PENDING / CONFIRMED-without-hash preserve lock
+  await test("16. Reload reconciliation preserves Pending when IRIS misses msg, is offline, or lacks forwardTxHash", async () => {
+    const srcHash = ("0x" + "aa".repeat(32)) as `0x${string}`;
+    const okReceiptClient = {
+      getTransactionReceipt: async () => ({ status: "success" as const }),
+    };
+
+    // Missing message (indexing delay) -> uncertain / Pending
+    const emptyRes = await reconcileEurcTransferStatus({
+      sourceChain: "Arc Mainnet",
+      sourceTxHash: srcHash,
+      sourcePublicClient: okReceiptClient as never,
+      fetchImpl: async () =>
+        ({ ok: true, status: 200, json: async () => ({ messages: [] }) }) as Response,
+    });
+    assert.strictEqual(emptyRes.outcome, "uncertain");
+    assert.strictEqual(emptyRes.status, "Pending");
+    assert.strictEqual(emptyRes.hasOutstandingTransfer, true);
+
+    // Network outage / HTTP 503 -> uncertain / Pending (never FAILED)
+    const outageRes = await reconcileEurcTransferStatus({
+      sourceChain: "Arc Mainnet",
+      sourceTxHash: srcHash,
+      sourcePublicClient: okReceiptClient as never,
+      fetchImpl: async () => {
+        throw new Error("network timeout");
+      },
+    });
+    assert.strictEqual(outageRes.outcome, "uncertain");
+    assert.strictEqual(outageRes.status, "Pending");
+    assert.strictEqual(outageRes.hasOutstandingTransfer, true);
+
+    // Non-terminal forwardState (SENT / PENDING) -> Pending
+    const sentRes = await reconcileEurcTransferStatus({
+      sourceChain: "Arc Mainnet",
+      sourceTxHash: srcHash,
+      sourcePublicClient: okReceiptClient as never,
+      fetchImpl: async () =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            messages: [{ status: "complete", forwardState: "SENT" }],
+          }),
+        }) as Response,
+    });
+    assert.strictEqual(sentRes.outcome, "uncertain");
+    assert.strictEqual(sentRes.status, "Pending");
+    assert.strictEqual(sentRes.hasOutstandingTransfer, true);
+
+    // COMPLETE without forwardTxHash -> NEVER complete, keep Pending lock
+    const hashlessComplete = await reconcileEurcTransferStatus({
+      sourceChain: "Arc Mainnet",
+      sourceTxHash: srcHash,
+      sourcePublicClient: okReceiptClient as never,
+      fetchImpl: async () =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            messages: [{ status: "complete", forwardState: "COMPLETE" }],
+          }),
+        }) as Response,
+    });
+    assert.strictEqual(hashlessComplete.outcome, "uncertain");
+    assert.strictEqual(hashlessComplete.status, "Pending");
+    assert.strictEqual(hashlessComplete.hasOutstandingTransfer, true);
+  });
+
+  // 17. Confirmed completion & terminal failures clear lock
+  await test("17. Reload reconciliation unlocks route on confirmed COMPLETE/CONFIRMED (+forwardTxHash), FAILED, or reverted tx", async () => {
+    const srcHash = ("0x" + "bb".repeat(32)) as `0x${string}`;
+    const dstHash = ("0x" + "cc".repeat(32)) as `0x${string}`;
+    const okReceiptClient = {
+      getTransactionReceipt: async () => ({ status: "success" as const }),
+    };
+
+    const completeRes = await reconcileEurcTransferStatus({
+      sourceChain: "Arc Mainnet",
+      sourceTxHash: srcHash,
+      sourcePublicClient: okReceiptClient as never,
+      fetchImpl: async () =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            messages: [
+              {
+                status: "complete",
+                forwardState: "COMPLETE",
+                forwardTxHash: dstHash,
+              },
+            ],
+          }),
+        }) as Response,
+    });
+    assert.strictEqual(completeRes.outcome, "completed");
+    assert.strictEqual(completeRes.status, "Completed");
+    assert.strictEqual(completeRes.hasOutstandingTransfer, false);
+    assert.strictEqual(completeRes.destinationTxHash, dstHash);
+
+    const failedForward = await reconcileEurcTransferStatus({
+      sourceChain: "Base Mainnet",
+      sourceTxHash: srcHash,
+      sourcePublicClient: okReceiptClient as never,
+      fetchImpl: async () =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            messages: [
+              {
+                status: "complete",
+                forwardState: "FAILED",
+                errorDetails: "Relayer execution reverted",
+              },
+            ],
+          }),
+        }) as Response,
+    });
+    assert.strictEqual(failedForward.outcome, "failed");
+    assert.strictEqual(failedForward.status, "Failed");
+    assert.strictEqual(failedForward.hasOutstandingTransfer, false);
+
+    // Source transaction reverted on-chain
+    const revertedRes = await reconcileEurcTransferStatus({
+      sourceChain: "Arc Mainnet",
+      sourceTxHash: srcHash,
+      sourcePublicClient: {
+        getTransactionReceipt: async () => ({ status: "reverted" as const }),
+      } as never,
+      fetchImpl: async () => {
+        throw new Error("Should not even need IRIS when receipt already reverted");
+      },
+    });
+    assert.strictEqual(revertedRes.outcome, "reverted");
+    assert.strictEqual(revertedRes.status, "Failed");
+    assert.strictEqual(revertedRes.hasOutstandingTransfer, false);
+  });
+
+  // 18. BigInt-safe JSON persistence across both history storage functions
+  await test("18. Both EURC history persistence functions serialize nested BigInt values safely", () => {
+    const store: Record<string, string> = {};
+    const origWin = (globalThis as Record<string, unknown>).window;
+    const origLs = (globalThis as Record<string, unknown>).localStorage;
+
+    const mockLocalStorage = {
+      getItem: (k: string) => store[k] ?? null,
+      setItem: (k: string, v: string) => {
+        store[k] = v;
+      },
+    };
+    (globalThis as Record<string, unknown>).localStorage = mockLocalStorage;
+    (globalThis as Record<string, unknown>).window = {
+      localStorage: mockLocalStorage,
+      dispatchEvent: () => true,
+    };
+
+    try {
+      const sampleBigInt = { gasUsed: BigInt(123456), fee: BigInt(999) };
+      assert.strictEqual(safeJsonStringify(sampleBigInt), '{"gasUsed":"123456","fee":"999"}');
+
+      const recordWithBigInt = {
+        id: "eurc-bigint-1",
+        asset: "EURC" as const,
+        protocol: "CCTPX" as const,
+        sourceChain: "Arc Mainnet" as const,
+        destinationChain: "Base Mainnet" as const,
+        amount: "15",
+        senderAddress: TEST_WALLET,
+        recipientAddress: TEST_RECIPIENT,
+        tokenId: CANONICAL_EURC_TOKEN_ID,
+        sourceTxHash: "0x" + "dd".repeat(32),
+        feeAmount: "0.054",
+        feeToken: "USDC",
+        status: "Pending" as const,
+        supportsRetry: true,
+        hasOutstandingTransfer: true,
+        timestamp: "Dec 16, 2026",
+        rawResult: {
+          state: "error",
+          amount: "15",
+          token: CANONICAL_EURC_TOKEN_ID,
+          provider: "CCTPXBridgingProvider",
+          source: { address: TEST_WALLET, chain: EURC_MAINNET_CHAINS["Arc Mainnet"].sdkChain },
+          destination: {
+            address: TEST_RECIPIENT,
+            chain: EURC_MAINNET_CHAINS["Base Mainnet"].sdkChain,
+          },
+          steps: [{ name: "transfer", state: "success", txHash: "0x" + "dd".repeat(32), data: { gasUsed: BigInt(42000) } }],
+        } as unknown as BridgeResult<string>,
+      };
+
+      saveEurcTransfersForWallet(TEST_WALLET, [recordWithBigInt]);
+      syncEurcTransferToUniversalHistory(recordWithBigInt, TEST_WALLET);
+
+      const walletKey = `paygrix_eurc_bridge_transfers_${TEST_WALLET.toLowerCase()}`;
+      assert.ok(store[walletKey]?.includes('"42000"'));
+      assert.ok(store.bridge_transfers?.includes("eurc-bigint-1"));
+    } finally {
+      (globalThis as Record<string, unknown>).window = origWin;
+      (globalThis as Record<string, unknown>).localStorage = origLs;
+    }
+  });
+
+  // 19. Check Status works without rawResult & prevents duplicate concurrent checks
+  await test("19. Hook and UI wire Check Status without rawResult and guard duplicate recovery", () => {
+    const hookSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/hooks/use-eurc-bridge.ts"),
+      "utf8"
+    );
+    const uiSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/components/bridge/eurc-bridge-form.tsx"),
+      "utf8"
+    );
+    assert.ok(hookSrc.includes("inFlightReconcileIdsRef"));
+    assert.ok(hookSrc.includes("checkPendingEurcTransferStatus"));
+    assert.ok(hookSrc.includes("reconcileEurcTransferStatus"));
+    assert.ok(uiSrc.includes("checkPendingEurcTransferStatus(tx.id)"));
+    assert.ok(uiSrc.includes('tx.status === "Pending"'));
   });
 
   console.log("\n==================================================");

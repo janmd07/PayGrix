@@ -32,6 +32,7 @@ import { arcMainnetPublicClient } from "../arc-mainnet-client";
 import { baseMainnetPublicClient } from "../base-client";
 import { isUserRejectionError, parseChainId } from "../network-switch";
 import {
+  CIRCLE_IRIS_CCTPX_BASE_URL,
   EURC_ASSET_DECIMALS,
   EURC_ASSET_SYMBOL,
   EURC_MAINNET_CHAINS,
@@ -921,4 +922,176 @@ function mapRawBridgeResult(input: {
     hasOutstandingTransfer: provider.hasOutstandingTransfer(typedResult),
     rawResult,
   };
+}
+
+export interface EurcReconciliationResult {
+  outcome: "completed" | "failed" | "reverted" | "uncertain";
+  status: "Completed" | "Failed" | "Pending";
+  hasOutstandingTransfer: boolean;
+  supportsRetry: boolean;
+  destinationTxHash?: `0x${string}`;
+  attestationStatus?: string;
+  forwardState?: string;
+  errorMessage?: string;
+  reason?: string;
+}
+
+function normalizeValidTxHash(hash: unknown): `0x${string}` | undefined {
+  if (typeof hash !== "string") return undefined;
+  const trimmed = hash.trim();
+  if (!/^0x[0-9a-fA-F]{64}$/.test(trimmed)) return undefined;
+  return trimmed as `0x${string}`;
+}
+
+/**
+ * Authoritatively reconciles an in-flight/interrupted EURC CCTPx transfer using:
+ * 1) Source-chain transaction receipt (marks Failed only on definitive revert), and
+ * 2) Circle IRIS `/v2/messages/{sourceDomain}?transactionHash={sourceTxHash}`.
+ *
+ * Strictly read-only: never submits approvals, transfers, or forwards.
+ * Never marks FAILED on missing IRIS records or transient outages, and never clears
+ * `hasOutstandingTransfer` unless a terminal state (`COMPLETE`/`CONFIRMED` + `forwardTxHash`,
+ * `FAILED`, or reverted source receipt) is confirmed.
+ */
+export async function reconcileEurcTransferStatus(params: {
+  sourceChain: EurcChainKey;
+  sourceTxHash: string;
+  fetchImpl?: typeof globalThis.fetch;
+  sourcePublicClient?: Pick<PublicClient, "getTransactionReceipt">;
+  irisBaseUrl?: string;
+}): Promise<EurcReconciliationResult> {
+  const {
+    sourceChain,
+    sourceTxHash,
+    fetchImpl = globalThis.fetch,
+    sourcePublicClient,
+    irisBaseUrl = CIRCLE_IRIS_CCTPX_BASE_URL,
+  } = params;
+
+  const sourceCfg = EURC_MAINNET_CHAINS[sourceChain];
+  const validSourceHash = normalizeValidTxHash(sourceTxHash);
+  if (!sourceCfg || !validSourceHash) {
+    return {
+      outcome: "uncertain",
+      status: "Pending",
+      hasOutstandingTransfer: true,
+      supportsRetry: Boolean(validSourceHash),
+      reason: "Invalid or missing source transaction hash; transfer remains pending.",
+    };
+  }
+
+  // 1. Check authoritative source transaction receipt
+  const client = sourcePublicClient ?? getPublicClientForEurcChain(sourceChain);
+  try {
+    const receipt = await client.getTransactionReceipt({ hash: validSourceHash });
+    if (receipt && receipt.status === "reverted") {
+      return {
+        outcome: "reverted",
+        status: "Failed",
+        hasOutstandingTransfer: false,
+        supportsRetry: false,
+        errorMessage: `Source CCTPx transfer reverted on ${sourceChain}. No EURC was bridged.`,
+      };
+    }
+  } catch {
+    // Receipt not indexed yet or transient RPC outage; never treat as failure
+  }
+
+  // 2. Query authoritative Circle IRIS /v2/messages/{domain}?transactionHash={hash}
+  try {
+    const url = `${irisBaseUrl}/v2/messages/${sourceCfg.domain}?transactionHash=${validSourceHash}`;
+    const response = await fetchImpl(url);
+    if (!response.ok) {
+      return {
+        outcome: "uncertain",
+        status: "Pending",
+        hasOutstandingTransfer: true,
+        supportsRetry: true,
+        reason: `Circle IRIS returned HTTP ${response.status}; transfer remains pending.`,
+      };
+    }
+
+    const payload = (await response.json()) as {
+      messages?: Array<{
+        status?: unknown;
+        forwardState?: unknown;
+        forwardTxHash?: unknown;
+        errorCode?: unknown;
+        errorDetails?: unknown;
+      }>;
+    };
+
+    const msg = Array.isArray(payload?.messages) ? payload.messages[0] : undefined;
+    if (!msg) {
+      return {
+        outcome: "uncertain",
+        status: "Pending",
+        hasOutstandingTransfer: true,
+        supportsRetry: true,
+        reason: "Awaiting Circle IRIS indexing of source transaction.",
+      };
+    }
+
+    const attestationStatus =
+      typeof msg.status === "string" ? msg.status.trim().toLowerCase() : undefined;
+    const forwardState =
+      typeof msg.forwardState === "string" ? msg.forwardState.trim().toUpperCase() : undefined;
+    const rawForwardHash = normalizeValidTxHash(msg.forwardTxHash);
+    const forwardTxHash =
+      rawForwardHash && rawForwardHash.toLowerCase() !== validSourceHash.toLowerCase()
+        ? rawForwardHash
+        : undefined;
+
+    if (forwardState === "FAILED") {
+      const detail =
+        typeof msg.errorDetails === "string" && msg.errorDetails.trim()
+          ? msg.errorDetails.trim()
+          : typeof msg.errorCode === "string" && msg.errorCode.trim()
+          ? `Forward failed (${msg.errorCode.trim()})`
+          : "Circle CCTPx destination forward failed.";
+      return {
+        outcome: "failed",
+        status: "Failed",
+        hasOutstandingTransfer: false,
+        supportsRetry: false,
+        attestationStatus,
+        forwardState: "FAILED",
+        errorMessage: detail,
+      };
+    }
+
+    if ((forwardState === "CONFIRMED" || forwardState === "COMPLETE") && forwardTxHash) {
+      return {
+        outcome: "completed",
+        status: "Completed",
+        hasOutstandingTransfer: false,
+        supportsRetry: false,
+        attestationStatus,
+        forwardState,
+        destinationTxHash: forwardTxHash,
+      };
+    }
+
+    return {
+      outcome: "uncertain",
+      status: "Pending",
+      hasOutstandingTransfer: true,
+      supportsRetry: true,
+      attestationStatus,
+      forwardState,
+      reason:
+        forwardState === "CONFIRMED" || forwardState === "COMPLETE"
+          ? "Forward state reported without a destination transaction hash yet; awaiting finality."
+          : `Transfer in progress on Circle IRIS (${forwardState ?? attestationStatus ?? "indexing"}).`,
+    };
+  } catch (err: unknown) {
+    const detail = err instanceof Error ? err.message : String(err);
+    return {
+      outcome: "uncertain",
+      status: "Pending",
+      hasOutstandingTransfer: true,
+      supportsRetry: true,
+      reason: `Unable to reach Circle IRIS (${detail}); transfer remains pending.`,
+    };
+  }
 }

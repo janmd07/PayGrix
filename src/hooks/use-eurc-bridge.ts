@@ -20,12 +20,14 @@ import {
   fetchEurcAndNativeBalances,
   loadEurcTransfersForWallet,
   parseEurcAmountStrict,
+  reconcileEurcTransferStatus,
   resolveBridgeTransferAsset,
   resolveEurcRouteFromRegistry,
   retryEurcBridge,
   saveEurcTransfersForWallet,
   syncEurcTransferToUniversalHistory,
   validateQuoteEnvelopeForExecution,
+  type EurcReconciliationResult,
 } from "@/lib/eurc-cctpx";
 
 export {
@@ -60,9 +62,12 @@ export function useEurcBridge() {
   const [forwardState, setForwardState] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [pendingTransfers, setPendingTransfers] = useState<EurcBridgeTransferRecord[]>([]);
+  const [checkingTransferIds, setCheckingTransferIds] = useState<Record<string, boolean>>({});
 
   const isSubmittingRef = useRef<boolean>(false);
+  const inFlightReconcileIdsRef = useRef<Set<string>>(new Set());
   const balanceReqIdRef = useRef<number>(0);
   const routeReqIdRef = useRef<number>(0);
   const estimateReqIdRef = useRef<number>(0);
@@ -99,19 +104,45 @@ export function useEurcBridge() {
     setDestinationTxHash(null);
     setForwardState(null);
     setWarnings([]);
+    setStatusNotice(null);
     setStage("idle");
     isSubmittingRef.current = false;
+    inFlightReconcileIdsRef.current.clear();
+    setCheckingTransferIds({});
 
     if (isConnected && address) {
       const records = loadEurcTransfersForWallet(address);
       setPendingTransfers(records.filter((r) => r.status !== "Completed"));
       records.forEach((rec) => syncEurcTransferToUniversalHistory(rec, address));
+
+      const pendingToCheck = records.filter((r) => r.status === "Pending" && Boolean(r.sourceTxHash));
+      if (pendingToCheck.length > 0) {
+        void (async () => {
+          const initiator = address;
+          for (const rec of pendingToCheck) {
+            if (activeWalletRef.current !== initiator.toLowerCase()) return;
+            if (inFlightReconcileIdsRef.current.has(rec.id)) continue;
+            inFlightReconcileIdsRef.current.add(rec.id);
+            try {
+              const outcome = await reconcileEurcTransferStatus({
+                sourceChain: rec.sourceChain,
+                sourceTxHash: rec.sourceTxHash,
+              });
+              if (activeWalletRef.current !== initiator.toLowerCase()) return;
+              applyReconcileOutcomeToRecord(initiator, rec, outcome);
+            } finally {
+              inFlightReconcileIdsRef.current.delete(rec.id);
+            }
+          }
+        })();
+      }
     } else {
       setPendingTransfers([]);
       setSourceBalance("0.00");
       setDestBalance("0.00");
       setSourceNativeBalance("0");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isConnected, address]);
 
   // Quote expiry countdown timer
@@ -281,6 +312,122 @@ export function useEurcBridge() {
       syncEurcTransferToUniversalHistory(record, wallet);
     },
     []
+  );
+
+  const applyReconcileOutcomeToRecord = useCallback(
+    (
+      wallet: string,
+      record: EurcBridgeTransferRecord,
+      res: EurcReconciliationResult
+    ): EurcBridgeTransferRecord => {
+      if (res.outcome === "completed") {
+        const updated: EurcBridgeTransferRecord = {
+          ...record,
+          status: "Completed",
+          hasOutstandingTransfer: false,
+          supportsRetry: false,
+          destinationTxHash: res.destinationTxHash ?? record.destinationTxHash,
+          forwardState: res.forwardState ?? record.forwardState,
+          error: undefined,
+        };
+        upsertWalletRecord(wallet, updated);
+        if (sourceTxHash && sourceTxHash.toLowerCase() === record.sourceTxHash.toLowerCase()) {
+          setDestinationTxHash(updated.destinationTxHash ?? null);
+          setForwardState(updated.forwardState ?? null);
+          setStage("complete");
+        }
+        return updated;
+      }
+
+      if (res.outcome === "failed" || res.outcome === "reverted") {
+        const updated: EurcBridgeTransferRecord = {
+          ...record,
+          status: "Failed",
+          hasOutstandingTransfer: false,
+          supportsRetry: false,
+          forwardState: res.forwardState ?? record.forwardState,
+          error: res.errorMessage ?? record.error,
+        };
+        upsertWalletRecord(wallet, updated);
+        if (sourceTxHash && sourceTxHash.toLowerCase() === record.sourceTxHash.toLowerCase()) {
+          setError(updated.error || "EURC transfer failed.");
+          setStage("failed");
+        }
+        return updated;
+      }
+
+      // Uncertain / in-flight: preserve Pending & hasOutstandingTransfer=true
+      const updated: EurcBridgeTransferRecord = {
+        ...record,
+        status: "Pending",
+        hasOutstandingTransfer: true,
+        forwardState: res.forwardState ?? record.forwardState,
+      };
+      upsertWalletRecord(wallet, updated);
+      return updated;
+    },
+    [upsertWalletRecord, sourceTxHash]
+  );
+
+  const checkPendingEurcTransferStatus = useCallback(
+    async (recordId: string): Promise<EurcReconciliationResult | null> => {
+      if (!isConnected || !address) {
+        setError("Connect your wallet to check EURC transfer status.");
+        return null;
+      }
+      if (inFlightReconcileIdsRef.current.has(recordId)) {
+        return null;
+      }
+
+      const record = loadEurcTransfersForWallet(address).find((r) => r.id === recordId);
+      if (!record || !record.sourceTxHash) {
+        setError("Transfer source transaction hash was not found.");
+        return null;
+      }
+
+      inFlightReconcileIdsRef.current.add(recordId);
+      setCheckingTransferIds((prev) => ({ ...prev, [recordId]: true }));
+      setStatusNotice(null);
+
+      try {
+        const res = await reconcileEurcTransferStatus({
+          sourceChain: record.sourceChain,
+          sourceTxHash: record.sourceTxHash,
+        });
+
+        if (activeWalletRef.current !== address.toLowerCase()) {
+          return null;
+        }
+
+        applyReconcileOutcomeToRecord(address, record, res);
+
+        if (res.outcome === "completed") {
+          setStatusNotice(
+            `EURC transfer confirmed on ${record.destinationChain}. Route lock cleared.`
+          );
+          await refreshBalances(record.sourceChain, record.destinationChain);
+        } else if (res.outcome === "failed" || res.outcome === "reverted") {
+          setStatusNotice(
+            res.errorMessage || "EURC transfer reached terminal failure state. Route unlocked."
+          );
+        } else {
+          setStatusNotice(
+            res.reason ||
+              "EURC transfer is still settling on Circle IRIS. Route remains protected."
+          );
+        }
+
+        return res;
+      } finally {
+        inFlightReconcileIdsRef.current.delete(recordId);
+        setCheckingTransferIds((prev) => {
+          const next = { ...prev };
+          delete next[recordId];
+          return next;
+        });
+      }
+    },
+    [isConnected, address, applyReconcileOutcomeToRecord, refreshBalances]
   );
 
   const startEurcBridge = useCallback(
@@ -523,23 +670,52 @@ export function useEurcBridge() {
         setError("Connect your wallet to retry this transfer.");
         return;
       }
-      if (isSubmittingRef.current) {
+      if (isSubmittingRef.current || inFlightReconcileIdsRef.current.has(recordId)) {
         setError("A EURC bridge operation is already in progress.");
         return;
       }
 
       const record = loadEurcTransfersForWallet(address).find((r) => r.id === recordId);
-      if (!record || !record.rawResult) {
-        setError("No resumable CCTPx step snapshot found for this transfer.");
+      if (!record) {
+        setError("Transfer record was not found.");
         return;
       }
 
+      // First reconcile authoritatively via source receipt & IRIS before resuming kit.retry
       isSubmittingRef.current = true;
+      inFlightReconcileIdsRef.current.add(recordId);
       setError(null);
-      setStage("attesting");
-      setSourceTxHash(record.sourceTxHash);
+      setStatusNotice(null);
 
       try {
+        const preCheck = await reconcileEurcTransferStatus({
+          sourceChain: record.sourceChain,
+          sourceTxHash: record.sourceTxHash,
+        });
+        if (activeWalletRef.current !== address.toLowerCase()) return;
+
+        if (preCheck.outcome !== "uncertain") {
+          applyReconcileOutcomeToRecord(address, record, preCheck);
+          if (preCheck.outcome === "completed") {
+            setStatusNotice(`EURC transfer already settled on ${record.destinationChain}.`);
+            await refreshBalances(record.sourceChain, record.destinationChain);
+          } else {
+            setError(preCheck.errorMessage || "EURC transfer failed on-chain or in relayer.");
+          }
+          return;
+        }
+
+        if (!record.rawResult) {
+          setStatusNotice(
+            preCheck.reason ||
+              "Transfer is still in progress on Circle IRIS. Check Status again shortly."
+          );
+          return;
+        }
+
+        setStage("attesting");
+        setSourceTxHash(record.sourceTxHash);
+
         const provider = await getWalletProvider();
         const result = await retryEurcBridge({
           previousResult: record.rawResult,
@@ -577,6 +753,7 @@ export function useEurcBridge() {
           setError(result.errorMessage || "Retry did not reach destination completion.");
           upsertWalletRecord(address, {
             ...record,
+            status: result.hasOutstandingTransfer ? "Pending" : "Failed",
             supportsRetry: result.supportsRetry,
             hasOutstandingTransfer: result.hasOutstandingTransfer,
             error: result.errorMessage,
@@ -588,10 +765,18 @@ export function useEurcBridge() {
         setStage("recoverable");
         setError(msg);
       } finally {
+        inFlightReconcileIdsRef.current.delete(recordId);
         isSubmittingRef.current = false;
       }
     },
-    [isConnected, address, getWalletProvider, upsertWalletRecord, refreshBalances]
+    [
+      isConnected,
+      address,
+      getWalletProvider,
+      upsertWalletRecord,
+      applyReconcileOutcomeToRecord,
+      refreshBalances,
+    ]
   );
 
   const resetState = useCallback(() => {
@@ -605,6 +790,7 @@ export function useEurcBridge() {
     setDestinationTxHash(null);
     setForwardState(null);
     setWarnings([]);
+    setStatusNotice(null);
     setError(null);
   }, []);
 
@@ -626,13 +812,16 @@ export function useEurcBridge() {
     destinationTxHash,
     forwardState,
     warnings,
+    statusNotice,
     error,
     pendingTransfers,
+    checkingTransferIds,
     checkRouteAvailability,
     refreshBalances,
     fetchQuote,
     clearQuote,
     startEurcBridge,
+    checkPendingEurcTransferStatus,
     retryFailedEurcBridge,
     resetState,
   };
